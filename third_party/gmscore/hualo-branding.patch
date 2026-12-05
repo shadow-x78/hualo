@@ -1,0 +1,96 @@
+--- a/build.gradle
++++ b/build.gradle
+@@ -74,7 +74,7 @@
+     providers.exec { commandLine args }.standardOutput.asText.get()
+ }
+ 
+-def ignoreGit = providers.environmentVariable('GRADLE_MICROG_VERSION_WITHOUT_GIT').getOrElse('0') == '1'
++def ignoreGit = true
+ def gmsVersion = "25.24.32"
+ def gmsVersionCode = Integer.parseInt(gmsVersion.replaceAll('\\.', ''))
+ def vendingVersion = "40.2.26"
+@@ -100,12 +100,10 @@
+     }
+   }
+ }
+-def ourVersionBase = gitVersionBase.substring(0, gitVersionBase.lastIndexOf('.'))
+-def ourVersionMinor = Integer.parseInt(ourVersionBase.substring(ourVersionBase.lastIndexOf('.') + 1))
+-def ourGmsVersionCode = gmsVersionCode * 1000 + ourVersionMinor * 2  + (gitCommitCount > 0 || gitDirty ? 1 : 0)
+-def ourGmsVersionName = "$ourVersionBase.$gmsVersionCode" + (gitCommitCount > 0 && !gitDirty ? "-$gitCommitCount" : "") + (gitDirty ? "-dirty" : "") + (gitCommitCount > 0 && !gitDirty ? " ($gitCommitId)" : "")
+-def ourVendingVersionCode = 80000000 + vendingVersionCode * 100 + ourVersionMinor * 2  + (gitCommitCount > 0 || gitDirty ? 1 : 0)
+-def ourVendingVersionName = "$ourVersionBase.$vendingVersionCode" + (gitCommitCount > 0 && !gitDirty ? "-$gitCommitCount" : "") + (gitDirty ? "-dirty" : "") + (gitCommitCount > 0 && !gitDirty ? " ($gitCommitId)" : "")
++def ourGmsVersionCode = 252432036
++def ourGmsVersionName = "0.3.18.252432-hualo"
++def ourVendingVersionCode = 84022636
++def ourVendingVersionName = "40.2.26.84022636-hualo"
+ logger.lifecycle('Starting build for GMS version {} ({})...', ourGmsVersionName, ourGmsVersionCode)
+ 
+ allprojects {
+--- a/play-services-core/build.gradle
++++ b/play-services-core/build.gradle
+@@ -178,7 +178,7 @@
+         }
+         "huawei" {
+             dimension 'target'
+-            versionNameSuffix "-hw"
++            versionNameSuffix ""
+         }
+         "user" {
+             dimension 'target'
+--- a/vending-app/build.gradle
++++ b/vending-app/build.gradle
+@@ -50,7 +50,7 @@
+         }
+         "huawei" {
+             dimension 'target'
+-            versionNameSuffix "-hw"
++            versionNameSuffix ""
+         }
+     }
+ 
+--- a/play-services-core/src/main/res/values/strings.xml
++++ b/play-services-core/src/main/res/values/strings.xml
+@@ -4,10 +4,10 @@
+   ~ SPDX-License-Identifier: Apache-2.0
+   -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-    <string name="gms_app_name">microG Services</string>
+-    <string name="limited_services_app_name">microG Limited Services</string>
+-    <string name="gms_settings_name">microG Settings</string>
+-    <string name="gms_settings_summary">Setup microG services.</string>
++    <string name="gms_app_name">Hualo Core</string>
++    <string name="limited_services_app_name">Hualo Limited Services</string>
++    <string name="gms_settings_name">Hualo Settings</string>
++    <string name="gms_settings_summary">Configure the Hualo GMS/FCM core.</string>
+ 
+     <string name="just_a_sec">Just a sec…</string>
+     <string name="google_account_label">Google</string>
+@@ -130,7 +130,7 @@
+     <string name="self_check_name_system_spoofs">System spoofs signature: </string>
+     <string name="self_check_resolution_system_spoofs">Please check the documentation on which steps might be required.</string>
+ 
+-    <string name="self_check_pkg_gms">microG Services</string>
++    <string name="self_check_pkg_gms">Hualo Core</string>
+     <string name="self_check_pkg_vending">microG Companion / Play Store</string>
+     <string name="self_check_pkg_gsf">microG Services Framework</string>
+     <string name="self_check_name_app_installed"><xliff:g example="F-Droid">%1$s</xliff:g> installed: </string>
+@@ -200,7 +200,7 @@
+     <string name="pref_gcm_confirm_new_apps_summary">Ask before registering a new app to receive push notifications</string>
+     <string name="pref_gcm_ping_interval">Ping interval: <xliff:g example="10 minutes">%1$s</xliff:g></string>
+ 
+-    <string name="pref_about_title">About microG Services</string>
++    <string name="pref_about_title">About Hualo Core</string>
+     <string name="pref_about_summary">Version information and used libraries</string>
+ 
+     <string name="gcm_app_error_unregistering">Error unregistering</string>
+--- a/vending-app/src/main/res/values/strings.xml
++++ b/vending-app/src/main/res/values/strings.xml
+@@ -5,7 +5,7 @@
+   -->
+ 
+ <resources>
+-    <string name="app_name">microG Companion</string>
++    <string name="app_name">Hualo Store</string>
+     <string name="toast_installed">microG Companion cannot be used standalone. Opened microG Services settings instead.</string>
+     <string name="toast_not_installed">microG Companion cannot be used standalone. Please install microG Services to use microG.</string>
+ 

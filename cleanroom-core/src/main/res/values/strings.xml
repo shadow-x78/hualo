@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hualo Core</string>
+    <string name="channel_core">Hualo Core</string>
+    <string name="notification_title">Hualo Core</string>
+    <string name="notification_connecting">Connecting to cloud messaging</string>
+    <string name="notification_connected">Cloud messaging connected</string>
+    <string name="notification_reconnecting">Reconnecting to cloud messaging</string>
+</resources>

@@ -1,0 +1,6 @@
+id=hualo_gms_bridge
+name=Hualo Cleanroom GMS/FCM
+version=v0.1.0-poc
+versionCode=1
+author=Hualo
+description=Installs the clean-room Hualo Core (com.google.android.gms) and the Hualo Bridge companion. No microG code is included. Requires Magisk and explicit user consent.

@@ -1,0 +1,7 @@
+Hualo Core clean-room FCM/MCS implementation.
+
+Protocol compatibility constants are based on Chromium's BSD-licensed mcs.proto
+and the Android check-in schema. No microG source code is included, linked or
+redistributed in this module.
+
+Protocol documentation: docs/cleanroom-fcm.md

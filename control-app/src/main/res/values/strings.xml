@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hualo Bridge</string>
+    <string name="screen_subtitle">GMS/FCM compatibility for Huawei with the Hualo Core</string>
+    <string name="device_format">%1$s %2$s · Android %3$s · API %4$d · EMUI %5$s</string>
+    <string name="unknown">unknown</string>
+
+    <string name="core_card_title">GMS core</string>
+    <string name="core_installed">Hualo Core %1$s (%2$d) is installed</string>
+    <string name="core_missing">Hualo Core is not installed</string>
+    <string name="core_installed_detail">Push registration is managed by Hualo Core. Open the core screen to check its state; registered apps are managed by the clean-room engine.</string>
+    <string name="core_missing_detail">Install the Hualo Core build from the Magisk module or with adb before expecting FCM push.</string>
+    <string name="core_guidance">Keep Device registration and Cloud Messaging enabled in Hualo Core. Disable battery optimization and allow auto-start for the core and your messaging apps.</string>
+    <string name="open_microg_settings">Hualo Core settings</string>
+    <string name="open_cloud_messaging">Cloud Messaging</string>
+    <string name="battery_settings">Battery</string>
+    <string name="app_info">App info</string>
+    <string name="delegated_title">Push handling</string>
+    <string name="delegated_body">Hualo Core handles FCM push for registered apps. Hualo\'s local C2DM bridge is inactive because Hualo does not hold the C2DM send permission.</string>
+    <string name="intent_unavailable">No app can handle this action.</string>
+
+    <string name="relay_title">Notification relay</string>
+    <string name="relay_hint">Run signature-checking apps on a GMS device and forward their notifications here. No root or system change is required on this phone.</string>
+    <string name="relay_enable">Enable relay server</string>
+    <string name="relay_info">Server: %1$s\nToken: %2$s</string>
+    <string name="relay_copy">Copy token</string>
+    <string name="relay_copied">Relay token copied.</string>
+    <string name="relay_channel">Relayed notifications</string>
+    <string name="relay_service_channel">Hualo relay</string>
+    <string name="relay_service_title">Hualo notification relay</string>
+    <string name="relay_service_text">Listening for forwarded notifications</string>
+
+    <string name="transport_card_title">Local bridge</string>
+    <string name="transport_enabled">Enable local C2DM transport</string>
+    <string name="transport_hint">Active when Hualo Core and Hualo Bridge are signed with the same key.</string>
+
+    <string name="allowlist_title">Allowed packages</string>
+    <string name="allowlist_hint">Only packages in this list can receive locally forwarded messages.</string>
+    <string name="allowlist_input_hint">dev.example.app</string>
+    <string name="add">Add</string>
+    <string name="remove">Remove</string>
+    <string name="allowlist_empty">No packages allowlisted yet.</string>
+    <string name="invalid_package">Invalid Android package name.</string>
+    <string name="package_added">Package added.</string>
+    <string name="package_exists">Package is already allowlisted.</string>
+
+    <string name="test_title">Local test dispatch</string>
+    <string name="test_hint">Broadcasts a C2DM receive intent to the target package. This tests the local fallback path, not Hualo Core push.</string>
+    <string name="test_target_hint">Target package</string>
+    <string name="test_message_title_hint">Notification title</string>
+    <string name="test_message_body_hint">Notification body</string>
+    <string name="test_default_package">dev.hualo.test</string>
+    <string name="test_default_title">Hualo test</string>
+    <string name="test_default_body">This message was routed through the Hualo compatibility layer.</string>
+    <string name="send_test">Send test message</string>
+    <string name="test_success">Delivered %1$s to %2$s</string>
+    <string name="test_dropped">Dropped (%1$s): %2$s</string>
+    <string name="test_rejected">Rejected (%1$s): %2$s</string>
+    <string name="test_unsupported">Unsupported on %1$s: %2$s</string>
+
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="refresh">Refresh</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Diagnostics copied to clipboard.</string>
+    <string name="diagnostics_unavailable">Token store unavailable: %1$s</string>
+
+    <string name="cap_fcm_broadcast">Local C2DM broadcast</string>
+    <string name="cap_fcm_registration">FCM registration (Hualo Core)</string>
+    <string name="cap_c2dm_permission">C2DM permission</string>
+    <string name="cap_token_store">Token store</string>
+    <string name="cap_hms_adapter">HMS adapter</string>
+
+    <string name="status_supported">Ready</string>
+    <string name="status_degraded">Limited</string>
+    <string name="status_unsupported">Unsupported</string>
+    <string name="status_not_installed">Not installed</string>
+    <string name="status_disabled">Disabled</string>
+    <string name="status_blocked">Blocked</string>
+
+    <string name="footer_note">FCM push runs through Hualo Core. Apps that verify the Google signature or require Play Integrity remain unsupported without a privileged ROM integration.</string>
+</resources>

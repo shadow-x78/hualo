@@ -1,0 +1,15 @@
+Hualo Core
+Copyright (C) Hualo contributors
+Built from microG GmsCore source, Copyright (C) microG Project Team
+
+Upstream: https://github.com/microg/GmsCore
+Tag: v0.3.18.252432
+Variant: vtmHuaweiRelease / huaweiRelease (store)
+License: Apache License 2.0
+
+The source is used under the Apache License 2.0 with branding and version
+patches documented in third_party/gmscore/hualo-branding.patch. A copy of
+the license is included in the package and in third_party/gmscore/LICENSE.
+
+Hualo Core is not the official microG application and is not endorsed by
+the microG Project.
