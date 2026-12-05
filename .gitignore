@@ -1,14 +1,25 @@
+# ─────────────────────────────────────────────
+# Hualo - Git Ignore Rules
+# ─────────────────────────────────────────────
+
+# ── Build and Caches ──
 .gradle/
 .kotlin/
 build/
+
+# ── Local Tooling ──
 local.properties
 .idea/
 *.iml
 captures/
 .externalNativeBuild/
 .cxx/
+
+# ── Signing Keys ──
 *.jks
 *.keystore
+
+# ── Private Data and Credentials ──
 docs/private/
 google-services.json
 **/google-services.json

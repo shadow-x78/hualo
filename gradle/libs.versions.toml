@@ -1,3 +1,8 @@
+# ─────────────────────────────────────────────
+# Hualo - Version Catalog
+# ─────────────────────────────────────────────
+
+# ── Versions ──
 [versions]
 agp = "8.5.2"
 kotlin = "2.0.21"
@@ -6,9 +11,11 @@ minSdk = "29"
 targetSdk = "34"
 junit = "4.13.2"
 
+# ── Libraries ──
 [libraries]
 junit = { module = "junit:junit", version.ref = "junit" }
 
+# ── Plugins ──
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
