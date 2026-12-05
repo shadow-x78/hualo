@@ -90,18 +90,31 @@ class LegacyRegisterService : Service() {
             obj: Any?,
             uid: Int
         ): String? {
-            data.getString("pkg")?.let { return it }
-            extras.getString("pkg")?.let { return it }
             (extras.getParcelable<PendingIntent>("app"))?.creatorPackage?.let { return it }
             (data.getParcelable<PendingIntent>("app"))?.creatorPackage?.let { return it }
             if (obj is Intent) {
                 (obj.getParcelableExtra<PendingIntent>("app"))?.creatorPackage?.let { return it }
             }
+
+            val claimed = data.getString("pkg") ?: extras.getString("pkg")
+            if (claimed != null && isPackageForUid(service, uid, claimed)) {
+                return claimed
+            }
+
             if (uid > 0) {
                 val packages = service.packageManager.getPackagesForUid(uid).orEmpty()
                 packages.firstOrNull { it != service.packageName }?.let { return it }
             }
             return null
+        }
+
+        private fun isPackageForUid(
+            service: LegacyRegisterService,
+            uid: Int,
+            packageName: String
+        ): Boolean {
+            if (uid <= 0) return false
+            return service.packageManager.getPackagesForUid(uid).orEmpty().contains(packageName)
         }
     }
 
