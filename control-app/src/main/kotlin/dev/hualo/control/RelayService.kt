@@ -18,12 +18,17 @@ import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class RelayService : Service() {
     private var running = false
     private var server: ServerSocket? = null
     private var thread: Thread? = null
+    private lateinit var clients: ThreadPoolExecutor
     private val notificationIds = AtomicInteger(8100)
 
     override fun onCreate() {
@@ -34,6 +39,14 @@ class RelayService : Service() {
             buildServiceNotification()
         )
         running = true
+        clients = ThreadPoolExecutor(
+            MAX_CLIENTS,
+            MAX_CLIENTS,
+            0L,
+            TimeUnit.MILLISECONDS,
+            ArrayBlockingQueue(MAX_PENDING_CLIENTS),
+            ThreadPoolExecutor.AbortPolicy()
+        )
         thread = Thread({ serve() }, "hualo-relay").apply { start() }
     }
 
@@ -47,6 +60,9 @@ class RelayService : Service() {
         }
         thread?.interrupt()
         thread = null
+        if (::clients.isInitialized) {
+            clients.shutdownNow()
+        }
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
@@ -63,7 +79,14 @@ class RelayService : Service() {
                 } catch (_: Exception) {
                     break
                 }
-                Thread({ handle(client) }, "hualo-relay-client").start()
+                try {
+                    clients.execute { handle(client) }
+                } catch (_: RejectedExecutionException) {
+                    try {
+                        client.close()
+                    } catch (_: Exception) {
+                    }
+                }
             }
         } catch (error: Exception) {
             Log.w(TAG, "Relay server stopped", error)
@@ -233,6 +256,8 @@ class RelayService : Service() {
         private const val CHANNEL_RELAY = "hualo_relay"
         private const val CHANNEL_SERVICE = "hualo_relay_service"
         private const val SERVICE_NOTIFICATION_ID = 8100
+        private const val MAX_CLIENTS = 4
+        private const val MAX_PENDING_CLIENTS = 32
         private const val MAX_BODY_BYTES = 64 * 1024
         private const val MAX_LINE_BYTES = 8 * 1024
 
