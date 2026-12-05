@@ -18,6 +18,7 @@ import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
@@ -119,7 +120,12 @@ class RelayService : Service() {
             }
             val settings = RelaySettings(this)
             val supplied = headers["x-hualo-token"]
-            if (supplied == null || supplied != settings.token()) {
+            val expectedToken = settings.token()
+            if (supplied == null || !MessageDigest.isEqual(
+                    supplied.toByteArray(StandardCharsets.UTF_8),
+                    expectedToken.toByteArray(StandardCharsets.UTF_8)
+                )
+            ) {
                 return respond(client, 401, "invalid token")
             }
 
