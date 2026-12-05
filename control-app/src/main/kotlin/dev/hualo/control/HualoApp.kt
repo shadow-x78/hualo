@@ -16,8 +16,6 @@ object HualoApp {
         transportInstance = FcmTransport(applicationContext)
         probeInstance = CapabilityProbe(applicationContext)
         hmsRegistryInstance = HmsAdapterRegistry()
-        PushWatchdog.ensureScheduled(applicationContext)
-        PushWatchdog.triggerCore(applicationContext)
     }
 
     val transport: FcmTransport
