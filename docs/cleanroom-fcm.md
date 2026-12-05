@@ -84,7 +84,7 @@ The Android side runs as a normal user app: no root and no system modification. 
 
 Apps that verify the Google Play Services signing certificate cannot be satisfied by a user-space app. That requires root/system spoofing or per-app patching and is outside the no-root product.
 
-Live tests are opt-in and make real network requests. They are skipped in the normal test run.
+Live tests are opt-in and make real network requests. They are skipped in the normal test run. Real credentials live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the `fcm-test-app/google-services.json` file in the tree is an ignored, non-secret placeholder.
 
 ## Protocol provenance
 

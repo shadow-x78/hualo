@@ -19,7 +19,7 @@ Evidence:
 - `docs/evidence/cleanroom-fcm-delivered.png`
 - `docs/evidence/cleanroom-fcm-notification.png`
 
-Protocol tests: 21 offline tests and 4 gated live tests covering check-in, FIS, registration, MCS login and HTTP v1 send/receive.
+Protocol tests: 20 offline tests and 5 gated live tests covering check-in, FIS, registration, MCS login and HTTP v1 send/receive.
 
 ## Per-app signature patch
 
@@ -93,7 +93,7 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 6. Install `control-app-debug.apk` for Hualo Bridge (optional).
 7. Launch the app and request a token. Hualo Core receives the request, registers the token and starts MCS.
 
-`google-services.json` and a Firebase service account are required only for the live test harness, not for the core runtime.
+`google-services.json` and a Firebase service account are required only for the live test harness, not for the core runtime. They live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the tracked test app uses an ignored, non-secret placeholder config for compilation.
 
 ## Verified artifacts
 

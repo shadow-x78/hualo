@@ -23,13 +23,14 @@ Protocol provenance:
 - Check-in fields follow the Android check-in schema.
 - Registration field names follow the publicly observed GCM `register3` form contract.
 
+Real credentials for the live tests live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`.
+
 No microG source file is copied, linked or included as a dependency.
 
-## Not yet implemented
+## Remaining
 
-- The Android package identity and GMS Binder services that Firebase clients bind to.
-- TLS live testing against Google, which needs a real Firebase sender ID and project.
-- Delivery of received messages into the C2DM broadcast contract.
-- Firebase Installations auth-token handling.
+- The native Firebase 26 `ICloudMessagingService` binder; the tested Firebase 26 client uses the legacy fallback.
+- A broader app/device matrix and battery hardening.
+- Apps that enforce Google's Play Services signature; those require a per-app patch or system-level integration.
 
-See `docs/cleanroom-fcm.md` for the protocol notes and milestones.
+See `docs/cleanroom-fcm.md` for the protocol notes, device evidence and milestones.
