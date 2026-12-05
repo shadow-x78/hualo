@@ -23,14 +23,12 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 
 class RelayService : Service() {
     private var running = false
     private var server: ServerSocket? = null
     private var thread: Thread? = null
     private lateinit var clients: ThreadPoolExecutor
-    private val notificationIds = AtomicInteger(8100)
 
     override fun onCreate() {
         super.onCreate()
