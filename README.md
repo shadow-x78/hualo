@@ -133,4 +133,4 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 
 ## Licensing
 
-The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants are based on Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included in the clean-room module. The historical `third_party/gmscore` material remains under its upstream Apache-2.0 license and is not shipped in the clean-room APK.
+The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants are based on Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included in the clean-room module. The relay TLS identity uses Bouncy Castle (MIT); its license file is packaged in the APK. The historical `third_party/gmscore` material remains under its upstream Apache-2.0 license and is not shipped in the clean-room APK.
