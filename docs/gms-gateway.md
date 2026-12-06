@@ -43,7 +43,7 @@ adb devices
 python3 tools/gms-gateway.py --serial <gms-device-serial> --host 0.0.0.0 --port 8099
 ```
 
-Open the printed URL, including the generated token, on the Huawei browser. The default bind address is `127.0.0.1`; use `0.0.0.0` only on a trusted LAN or through a VPN/SSH tunnel.
+Open the printed URL on the Huawei browser and enter the printed gateway token in the login form. The token is stored in an HTTP-only cookie; it is not part of any URL. The default bind address is `127.0.0.1`; use `0.0.0.0` only on a trusted LAN or through a VPN/SSH tunnel.
 
 On the Huawei phone with Termux:
 
@@ -53,13 +53,13 @@ adb connect <gms-phone-ip>:<debug-port>
 python3 tools/gms-gateway.py --serial <gms-device-serial> --host 127.0.0.1 --port 8099
 ```
 
-Then open the printed `http://127.0.0.1:8099/?token=...` URL in the Huawei browser.
+Then open the printed `http://127.0.0.1:8099/` URL in the Huawei browser and enter the printed token.
 
 Enter a package name and press **Open app**, or launch the app manually on the GMS device. Tap the screen image to send a tap. Use Back, Home and Enter, or type text in the box. The image refreshes over MJPEG.
 
 ## Security
 
-- The gateway controls the whole GMS device. Treat the URL token as a password.
+- The gateway controls the whole GMS device. Treat the gateway token as a password.
 - Bind to `127.0.0.1` when running on the Huawei phone. Do not expose the gateway to the internet.
 - On a LAN, use a VPN or SSH tunnel; the gateway itself is HTTP because it is a local control surface.
 - The gateway does not store app credentials; the target app keeps them on the GMS device.
@@ -78,8 +78,8 @@ Enter a package name and press **Open app**, or launch the app manually on the G
 Mechanics tested with a connected Android device:
 
 - The gateway served the HTML page and a 1080x2400 PNG snapshot.
-- A missing or wrong token returned HTTP 401.
+- Anonymous requests and a wrong login token returned HTTP 401; a correct login set an HTTP-only cookie and redirected to the page.
 - The tap endpoint returned HTTP 204 after sending input through ADB.
-- The page token, snapshot and control paths work without root.
+- The cookie-authenticated page, snapshot and control paths work without root.
 
 A full target-app run needs a GMS phone or Play emulator with the app installed and signed in; that device was not attached to this workspace.

@@ -6,6 +6,7 @@ import shlex
 import subprocess
 import time
 import urllib.parse
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
@@ -49,9 +50,29 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-    def allowed(self, query):
-        supplied = query.get("token", [""])[0]
-        return secrets.compare_digest(supplied, self.token)
+    def allowed(self):
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Bearer ") and secrets.compare_digest(header[7:], self.token):
+            return True
+        raw = self.headers.get("Cookie", "")
+        cookie = SimpleCookie()
+        try:
+            cookie.load(raw)
+        except Exception:
+            return False
+        supplied = cookie.get("hualo_gateway")
+        return supplied is not None and secrets.compare_digest(supplied.value, self.token)
+
+    def login_page(self):
+        return """<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#08110f;color:#d9f4eb;font:14px system-ui,sans-serif;padding:24px}
+input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #24443b;background:#10231e;color:#d9f4eb;width:100%;box-sizing:border-box;margin:8px 0}
+button{font:inherit;padding:8px 10px;border-radius:8px;border:0;background:#56e0b0;color:#052019;width:100%}
+</style></head><body>
+<form method="post" action="/login"><input type="password" name="token" placeholder="gateway token" autofocus><button>Open</button></form>
+</body></html>"""
 
     def page(self):
         return f"""<!doctype html>
@@ -73,26 +94,25 @@ button{{background:#56e0b0;color:#052019;border:0}}
 <button onclick="startApp()">Open app</button>
 </header>
 <div id="bar"><input id="txt" placeholder="text"> <button onclick="sendText()">Send text</button></div>
-<img id="screen" src="/stream?token={self.token}" alt="GMS device screen">
+<img id="screen" src="/stream" alt="GMS device screen">
 <script>
-const token={self.token!r};
 const img=document.getElementById('screen');
 img.addEventListener('click',e=>{{
   const r=img.getBoundingClientRect();
   const x=Math.round((e.clientX-r.left)*img.naturalWidth/r.width);
   const y=Math.round((e.clientY-r.top)*img.naturalHeight/r.height);
-  fetch(`/tap?token=${{token}}&x=${{x}}&y=${{y}}`);
+  fetch(`/tap?x=${{x}}&y=${{y}}`);
 }});
-function key(c){{fetch(`/key?token=${{token}}&code=${{c}}`);}}
+function key(c){{fetch(`/key?code=${{c}}`);}}
 function sendText(){{
   const value=document.getElementById('txt').value;
   if(!value)return;
-  fetch(`/text?token=${{token}}&value=${{encodeURIComponent(value)}}`);
+  fetch(`/text?value=${{encodeURIComponent(value)}}`);
 }}
 function startApp(){{
   const value=document.getElementById('pid').value.trim();
   if(!value)return;
-  fetch(`/start?token=${{token}}&package=${{encodeURIComponent(value)}}`);
+  fetch(`/start?package=${{encodeURIComponent(value)}}`);
 }}
 </script>
 </body></html>"""
@@ -100,7 +120,15 @@ function startApp(){{
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         query = urllib.parse.parse_qs(parsed.query)
-        if not self.allowed(query):
+        if parsed.path == "/" and not self.allowed():
+            body = self.login_page().encode("utf-8")
+            self.send_response(401)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if not self.allowed():
             self.send_error(401)
             return
         if parsed.path == "/":
@@ -180,6 +208,23 @@ function startApp(){{
         self.send_error(404)
 
 
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != "/login":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        fields = urllib.parse.parse_qs(self.rfile.read(length).decode("utf-8"))
+        supplied = fields.get("token", [""])[0]
+        if not secrets.compare_digest(supplied, self.token):
+            self.send_error(401)
+            return
+        self.send_response(303)
+        self.send_header("Set-Cookie", f"hualo_gateway={self.token}; Path=/; HttpOnly; SameSite=Strict")
+        self.send_header("Location", "/")
+        self.end_headers()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Hualo GMS gateway")
     parser.add_argument("--adb", default="adb")
@@ -194,7 +239,8 @@ def main():
     Handler.gateway = Gateway(args.adb, args.serial, args.package)
     Handler.token = token
     server = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"http://{args.host}:{args.port}/?token={token}")
+    print(f"gateway token: {token}")
+    print(f"http://{args.host}:{args.port}/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
