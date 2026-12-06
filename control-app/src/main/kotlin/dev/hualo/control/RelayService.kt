@@ -207,7 +207,6 @@ class RelayService : Service() {
     }
 
     private fun postNotification(note: RelayNotification) {
-        if (sendToShell(note)) return
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -245,29 +244,6 @@ class RelayService : Service() {
         val notification = builder.build()
         val id = (note.packageName + note.sourceId).hashCode() and 0x7FFFFFFF
         getSystemService(NotificationManager::class.java).notify(id, notification)
-    }
-
-    private fun sendToShell(note: RelayNotification): Boolean {
-        val intent = Intent(ACTION_SHELL)
-            .setPackage(note.packageName)
-            .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
-            .putExtra("package", note.packageName)
-            .putExtra("app_label", note.appLabel)
-            .putExtra("id", note.sourceId)
-            .putExtra("title", note.title)
-            .putExtra("body", note.body)
-            .putExtra("sub_text", note.subText)
-            .putExtra("channel_id", note.channelId)
-            .putExtra("channel_name", note.channelName)
-            .putExtra("color", note.color ?: 0)
-            .putExtra("when", note.whenMillis ?: System.currentTimeMillis())
-            .putExtra("category", note.category)
-            .putExtra("number", note.number ?: 0)
-            .putExtra("small_icon", note.smallIconBase64)
-            .putExtra("large_icon", note.largeIconBase64)
-        if (packageManager.queryBroadcastReceivers(intent, 0).isEmpty()) return false
-        sendBroadcast(intent)
-        return true
     }
 
     private fun relayChannel(note: RelayNotification): String {
@@ -386,7 +362,6 @@ class RelayService : Service() {
         private const val MAX_BODY_BYTES = 128 * 1024
         private const val MAX_LINE_BYTES = 8 * 1024
         private const val MAX_ICON_CHARS = 48 * 1024
-        private const val ACTION_SHELL = "dev.hualo.shell.POST"
 
         fun start(context: Context) {
             val intent = Intent(context, RelayService::class.java)
