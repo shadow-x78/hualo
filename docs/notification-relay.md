@@ -55,10 +55,21 @@ The TLS layer protects the URL, headers, timing and payload metadata. The HMAC +
 5. Enter the TLS SHA-256 pin exactly as shown by Hualo Bridge, with or without colons.
 6. Enter the package allowlist, for example `com.microsoft.office.outlook, com.microsoft.teams`. The sender forwards nothing until a package is listed.
 7. Save, then grant notification access to Hualo Relay Sender.
-8. Use **Send test notification** to verify the link.
-9. Run the signature-checking apps on this device. Only allowlisted notifications are forwarded.
+8. Open the sender once after every install/update so it can request a listener rebind and start its foreground service.
+9. Use **Send test notification** to verify the link.
+10. Run the signature-checking apps on this device. Only allowlisted notifications are forwarded.
 
-If the TLS pin is wrong, the sender reports a handshake failure and nothing is posted.
+If the TLS pin is wrong, the sender reports a handshake failure and nothing is posted. If the relay sender is reinstalled, open it once; otherwise Huawei may not rebind the notification listener until a reboot.
+
+## Notification identity
+
+The sender copies the original notification's title, body, big text, subtext, color, timestamp, category, number, channel name and small/large icon. Hualo Bridge creates a per-app relay channel and posts the notification with the original icon and content. This removes the generic "Hualo Bridge" icon from the notification itself.
+
+Android still attributes the posting package to Hualo Bridge, because notification ownership is enforced by UID. No normal user-space app can change the system header to another package without root/system modification. A notification relay therefore cannot make the shade say "Game X" under Google's rules.
+
+To see the original app's own header, the app has to post the notification itself. That happens when the app runs locally and receives FCM through Hualo Core; in that case do not put the package in the relay allowlist. For an app that only runs on the GMS device, the honest options are the original notification on that device, the GMS Gateway screen, or a patched/system environment. The relay preserves the visible content and icon but not the system attribution.
+
+The relay sender also runs a low-importance foreground service. This keeps the notification listener process alive on aggressive devices; open the sender once after installation so the listener rebind is requested.
 
 ## Security
 

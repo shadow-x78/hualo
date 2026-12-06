@@ -7,13 +7,18 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
+import android.util.Base64
 import android.util.Log
 import dev.hualo.contracts.diagnostics.JsonValue
 import dev.hualo.contracts.diagnostics.MiniJson
 import dev.hualo.relay.RelayCrypto
 import dev.hualo.relay.RelayEnvelope
+import dev.hualo.relay.RelayNotification
 import java.io.BufferedInputStream
 import java.io.InputStream
 import java.io.OutputStream
@@ -159,11 +164,7 @@ class RelayService : Service() {
 
             val root = MiniJson.parse(String(plaintext, StandardCharsets.UTF_8)) as? JsonValue.Obj
                 ?: return respond(client, 400, "invalid json")
-            val title = (root.fields["title"] as? JsonValue.Str)?.value ?: "Relay notification"
-            val text = (root.fields["body"] as? JsonValue.Str)?.value ?: ""
-            val packageName = (root.fields["package"] as? JsonValue.Str)?.value ?: "unknown"
-            val sourceId = (root.fields["id"] as? JsonValue.Str)?.value ?: title
-            postNotification(title, text, packageName, sourceId)
+            postNotification(parseNotification(root))
             respond(client, 200, "ok")
         } catch (_: SocketException) {
         } catch (_: SSLException) {
@@ -181,7 +182,31 @@ class RelayService : Service() {
         }
     }
 
-    private fun postNotification(title: String, text: String, packageName: String, sourceId: String) {
+    private fun parseNotification(root: JsonValue.Obj): RelayNotification {
+        fun string(key: String): String? = (root.fields[key] as? JsonValue.Str)?.value
+        fun int(key: String): Int? = (root.fields[key] as? JsonValue.Num)?.value?.toInt()
+        fun long(key: String): Long? = (root.fields[key] as? JsonValue.Num)?.value?.toLong()
+        val packageName = string("package") ?: "unknown"
+        val title = string("title") ?: "Relay notification"
+        return RelayNotification(
+            packageName = packageName,
+            appLabel = string("app_label")?.takeIf { it.isNotBlank() } ?: packageName,
+            sourceId = string("id") ?: title,
+            title = title,
+            body = string("body").orEmpty(),
+            subText = string("sub_text"),
+            channelId = string("channel_id"),
+            channelName = string("channel_name"),
+            color = int("color"),
+            whenMillis = long("when"),
+            category = string("category"),
+            number = int("number"),
+            smallIconBase64 = string("small_icon"),
+            largeIconBase64 = string("large_icon")
+        )
+    }
+
+    private fun postNotification(note: RelayNotification) {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -189,24 +214,60 @@ class RelayService : Service() {
             Log.w(TAG, "Relay notification skipped: POST_NOTIFICATIONS not granted")
             return
         }
-        val launch = packageManager.getLaunchIntentForPackage(packageName)
+        val channelId = relayChannel(note)
+        val launch = packageManager.getLaunchIntentForPackage(note.packageName)
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
             launch ?: Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = Notification.Builder(this, CHANNEL_RELAY)
-            .setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
-            .setSubText(packageName)
+        val builder = Notification.Builder(this, channelId)
+            .setContentTitle(note.title)
+            .setContentText(note.body)
+            .setStyle(Notification.BigTextStyle().bigText(note.body))
+            .setSubText(note.subText ?: note.appLabel)
+            .setWhen(note.whenMillis ?: System.currentTimeMillis())
+            .setShowWhen(true)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .build()
-        val id = (packageName + sourceId).hashCode() and 0x7FFFFFFF
+        val smallIcon = decodeBitmap(note.smallIconBase64)
+        if (smallIcon != null) {
+            builder.setSmallIcon(Icon.createWithBitmap(smallIcon))
+        } else {
+            builder.setSmallIcon(R.drawable.ic_launcher)
+        }
+        decodeBitmap(note.largeIconBase64)?.let(builder::setLargeIcon)
+        note.color?.takeIf { it != 0 }?.let(builder::setColor)
+        note.category?.takeIf { it.isNotBlank() }?.let(builder::setCategory)
+        note.number?.takeIf { it > 0 }?.let(builder::setNumber)
+        val notification = builder.build()
+        val id = (note.packageName + note.sourceId).hashCode() and 0x7FFFFFFF
         getSystemService(NotificationManager::class.java).notify(id, notification)
+    }
+
+    private fun relayChannel(note: RelayNotification): String {
+        val manager = getSystemService(NotificationManager::class.java)
+        val packageKey = note.packageName.hashCode().toUInt().toString(16)
+        val channelKey = note.channelId?.let { it.hashCode().toUInt().toString(16) }
+        val id = if (channelKey == null) "hualo_relay_$packageKey" else "hualo_relay_${packageKey}_$channelKey"
+        if (manager.getNotificationChannel(id) == null) {
+            val name = note.appLabel.ifBlank { note.packageName }
+            manager.createNotificationChannel(
+                NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "Relayed from ${note.appLabel}"
+                }
+            )
+        }
+        return id
+    }
+
+    private fun decodeBitmap(encoded: String?): Bitmap? {
+        if (encoded.isNullOrBlank() || encoded.length > MAX_ICON_CHARS) return null
+        return runCatching {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        }.getOrNull()
     }
 
     private fun respond(client: Socket, status: Int, message: String) {
@@ -298,8 +359,9 @@ class RelayService : Service() {
         private const val MAX_NONCES = 256
         private const val NONCE_WINDOW_MILLIS = 10L * 60L * 1000L
         private const val MAX_PENDING_CLIENTS = 32
-        private const val MAX_BODY_BYTES = 64 * 1024
+        private const val MAX_BODY_BYTES = 128 * 1024
         private const val MAX_LINE_BYTES = 8 * 1024
+        private const val MAX_ICON_CHARS = 48 * 1024
 
         fun start(context: Context) {
             val intent = Intent(context, RelayService::class.java)

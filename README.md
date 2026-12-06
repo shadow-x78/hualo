@@ -29,7 +29,7 @@ This is per-app, not universal. Re-signing a third-party app changes its certifi
 
 ## Notification relay for signature-checking apps
 
-For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses TLS 1.2/1.3 with a pinned self-signed certificate, an inner HMAC-SHA256 and AES-GCM envelope, Keystore-protected tokens and TLS keys, and a per-package sender allowlist. For apps that need their full interface, the GMS Gateway runs them on a real GMS device and mirrors screen and input to the Huawei browser. See `docs/notification-relay.md` and `docs/gms-gateway.md`.
+For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses TLS 1.2/1.3 with a pinned self-signed certificate, an inner HMAC-SHA256 and AES-GCM envelope, Keystore-protected tokens and TLS keys, and a per-package sender allowlist. Relayed notifications keep the original title, body, icon, color and channel; Android still attributes the posting package to Hualo Bridge unless the app runs locally. For apps that need their full interface, the GMS Gateway runs them on a real GMS device and mirrors screen and input to the Huawei browser. See `docs/notification-relay.md` and `docs/gms-gateway.md`.
 
 ## API level decision
 
@@ -110,10 +110,10 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `589529fde3153aed4df070739b8b26f88f143a5eaba2fefb7cde74613b8ed8b0` |
 | `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `f21f9b3bccfe7cf3c74b5b45e4c212c86453882d5c2f95a0e0ceaaa1088add19` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `f3e6bb2f88c939b1a9fe627f67ba5cfb6e9142ccef23975c44fb9ce97a99db90` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `e64efcdb1a55119d18297eec120563c5f34cf4e68d60995441947f6bd54c6b5e` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `bcb475980d90f83d2f6840efbe4cf9c55516cd80c171f1398a6c9dbcd2b32026` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `5c28991f37deb4864b3fe0535f60bbf829872bde2494bcdf6af5c310cefa5370` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `047441a091a56cb7c9da2814cbe4bfc4bd43dfdedbcfd73d5d53e5713d00eed8` |
 | `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `080c7840594324f11266f0c76d678aa190d12cd79a1e4fbe9bcbe4e9ee949846` |
-| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `6d251e2a1d4a7bc738cbcaab61e1429e53ddf48bd449f5c074d1c4602aad7da0` |
+| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `032553b4d58bc49b3897c231d2a4e38bdf0d7b47e40985e40377683d3ac09c0f` |
 
 ## Legacy source-fork suite
 

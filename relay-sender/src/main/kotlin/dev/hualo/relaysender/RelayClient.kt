@@ -2,6 +2,7 @@ package dev.hualo.relaysender
 
 import dev.hualo.contracts.diagnostics.MiniJson
 import dev.hualo.relay.RelayCrypto
+import dev.hualo.relay.RelayNotification
 import dev.hualo.relay.tls.RelayTlsClient
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
@@ -15,10 +16,7 @@ object RelayClient {
 
     fun send(
         config: RelayConfig,
-        packageName: String,
-        id: String,
-        title: String,
-        body: String,
+        notification: RelayNotification,
         callback: ((Boolean, String) -> Unit)? = null
     ) {
         executor.execute {
@@ -34,11 +32,20 @@ object RelayClient {
                 }
                 val plaintext = MiniJson.write(
                     MiniJson.obj(
-                        "package" to packageName,
-                        "id" to id,
-                        "title" to title,
-                        "body" to body,
-                        "when" to System.currentTimeMillis()
+                        "package" to notification.packageName,
+                        "app_label" to notification.appLabel,
+                        "id" to notification.sourceId,
+                        "title" to notification.title,
+                        "body" to notification.body,
+                        "sub_text" to notification.subText,
+                        "channel_id" to notification.channelId,
+                        "channel_name" to notification.channelName,
+                        "color" to notification.color,
+                        "when" to (notification.whenMillis ?: System.currentTimeMillis()),
+                        "category" to notification.category,
+                        "number" to notification.number,
+                        "small_icon" to notification.smallIconBase64,
+                        "large_icon" to notification.largeIconBase64
                     )
                 ).toByteArray(StandardCharsets.UTF_8)
                 val envelope = RelayCrypto.create(config.token, plaintext)

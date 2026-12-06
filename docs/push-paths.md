@@ -26,6 +26,8 @@ app calls Hualo Core
 
 The final step belongs to the app. A data-only message can arrive successfully and still produce no visible notification if the app does not post one or is not running.
 
+When the app runs locally, its notification is genuinely owned by the original app. When it runs only on a GMS device, the relay copies the title, body, icon, color and channel, but Android still attributes the posting package to Hualo Bridge; only root/system modification can change that UID attribution. See the identity section in `docs/notification-relay.md`.
+
 ## What the scanner found on the PPA-LX2
 
 Command:

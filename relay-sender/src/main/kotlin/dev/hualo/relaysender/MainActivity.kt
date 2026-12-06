@@ -2,10 +2,14 @@ package dev.hualo.relaysender
 
 import android.app.Activity
 import android.app.NotificationManager
+import android.service.notification.NotificationListenerService
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -13,6 +17,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import dev.hualo.relay.RelayNotification
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
@@ -26,6 +31,16 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         config = RelayConfig(this)
+        NotificationListenerService.requestRebind(
+            ComponentName(this, NotificationRelayService::class.java)
+        )
+        RelaySenderService.start(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
         window.statusBarColor = 0xFF0B1412.toInt()
         window.navigationBarColor = 0xFF0B1412.toInt()
 
@@ -81,7 +96,25 @@ class MainActivity : Activity() {
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .toSet()
-            RelayClient.send(config, "dev.hualo.relaysender", "test", "Hualo relay test", "Forwarding works") { ok, message ->
+            RelayClient.send(
+                config,
+                RelayNotification(
+                    packageName = "dev.hualo.relaysender",
+                    appLabel = "Hualo Relay Sender",
+                    sourceId = "test",
+                    title = "Hualo relay test",
+                    body = "Forwarding works",
+                    subText = null,
+                    channelId = null,
+                    channelName = null,
+                    color = null,
+                    whenMillis = System.currentTimeMillis(),
+                    category = null,
+                    number = null,
+                    smallIconBase64 = null,
+                    largeIconBase64 = null
+                )
+            ) { ok, message ->
                 runOnUiThread { statusView.text = if (ok) "Test delivered" else "Test failed: $message" }
             }
         }, marginTop(8))
