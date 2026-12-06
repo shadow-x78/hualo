@@ -62,7 +62,7 @@ The token and service-account credentials were not written to disk or logs. This
 - C2DM delivery to the requesting app;
 - a setup launcher, boot receiver and foreground service.
 
-`fcm-test-app` is a real Firebase client (`com.hualo.fcmtest`, Firebase Messaging 26.0.2) configured with a real Firebase project. The 24 path was also tested; 26 falls back to the legacy registration service when the new binder is unavailable. On the PPA-LX2:
+The verification harness was a real Firebase client (Firebase Messaging 26.0.2) configured with a real Firebase project; it was removed after the audit. The 24 path was also tested; 26 falls back to the legacy registration service when the new binder is unavailable. On the PPA-LX2:
 
 1. The app requested a token through the legacy GMS registration service.
 2. Hualo Core performed check-in, used the app-provided Firebase Installation token, called `register3`, and returned a real 142-character FCM token.
@@ -84,7 +84,7 @@ The Android side runs as a normal user app: no root and no system modification. 
 
 Apps that verify the Google Play Services signing certificate cannot be satisfied locally by a user-space app. The no-root paths are a per-app patch or running the app on a real GMS device through `docs/gms-gateway.md`.
 
-Live tests are opt-in and make real network requests. They are skipped in the normal test run. Real credentials live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the `fcm-test-app/google-services.json` file in the tree is an ignored, non-secret placeholder. Host check-in and MCS login tests pass. Google currently rejects the host JVM `register3` call with HTTP 401; the on-device core registration path is the authoritative check and has been verified. `LiveSendOnlyTest` can be run with `HUALO_TARGET_TOKEN`.
+Live tests are opt-in and make real network requests. They are skipped in the normal test run. Real credentials live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the removed test app used an ignored, non-secret placeholder. Host check-in and MCS login tests pass. Google currently rejects the host JVM `register3` call with HTTP 401; the on-device core registration path is the authoritative check and has been verified. `LiveSendOnlyTest` can be run with `HUALO_TARGET_TOKEN`.
 
 ## Protocol provenance
 

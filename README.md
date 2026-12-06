@@ -9,7 +9,7 @@ The clean-room core runs as a normal user app. No root, unlocked bootloader or s
 Working on a Huawei PPA-LX2 (Android 10, EMUI 10.1.1) on 2026-12-05:
 
 - `cleanroom-core` runs as `com.google.android.gms` with the original Hualo protocol code.
-- A real Firebase client (`fcm-test-app`, Firebase Messaging 26) acquired a 142-character FCM token from Hualo Core.
+- A real Firebase client built for verification (removed after the audit) acquired a 142-character FCM token from Hualo Core.
 - Hualo Core connected to Google MCS, received a real FCM HTTP v1 data message, and delivered it to the app.
 - The app displayed the message and posted the notification.
 - Revenge (`app.revenge` 355.10) received live Discord FCM messages through the core and posted its `MESSAGE_CREATE` notification (2026-12-06, `docs/device-revenge.md`).
@@ -69,14 +69,11 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `relay-protocol` | HMAC-SHA256 and AES-GCM envelope shared by the relay sender and receiver. |
 | `relay-tls` | Self-signed TLS identity and pinned client/server contexts for the relay. |
 | `secure-prefs` | Android Keystore-backed encrypted preference storage. |
-| `security-probe-app` | Test-only forged-package probe for the legacy and Messenger registration paths. |
-| `fcm-test-app` | Real Firebase client used to verify the core on device. |
 | `core-contracts` | Pure Kotlin payload, token, delivery and retry logic. |
 | `gmscore-fcm` | Detects the installed core and reports the FCM capability. |
 | `transport-fcm` | Local C2DM dispatcher, encrypted token store and diagnostics. |
 | `transport-hms` | HMS boundary; per-app only. |
 | `control-app` | Native Hualo Bridge companion. |
-| `test-app` | Controlled receiver for the local bridge. |
 
 ## Build
 
@@ -84,7 +81,7 @@ Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 
 ```
 ./gradlew :cleanroom-fcm:test :relay-protocol:test :relay-tls:test
-./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :fcm-test-app:assembleDebug
+./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug
 ./gradlew :control-app:assembleDebug
 ```
 
@@ -94,7 +91,7 @@ Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 2. Install `store-stub/build/outputs/apk/debug/store-stub-debug.apk` if an app requires the Play Store package.
 3. Open the Hualo Core launcher once so Android does not keep the package stopped.
 4. Run `tools/tune-device.sh` to add the core and bridge to the Doze allowlist.
-5. Install `fcm-test-app` or an app on the supported Firebase path.
+5. Install an app on the supported Firebase path.
 6. Install `control-app-debug.apk` for Hualo Bridge (optional).
 7. Launch the app and request a token. Hualo Core receives the request, registers the token and starts MCS.
 
@@ -105,11 +102,9 @@ Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 | Artifact | SHA-256 |
 | --- | --- |
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `ddac60084865a664f7560636d5452b185bbce1526a685dd7ff1d8489c455ac1a` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `20c1e0923f73cb9c7afeca7a495c5c6d09c898abcc628828c7b8ba915525d427` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `efe959a3cd7a8fd636388250dc3ca8fce5722910c3b2a12536339488ac8b9720` |
 | `control-app/build/outputs/apk/debug/control-app-debug.apk` | `cf078ce3b569347244f4545d489f9cfa500f5b1bd41acaf9544f299e0fb21c70` |
 | `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `2e9f7db54480452b5a86b8bb917cac885d583662eabe5dc5240c2375d84b683d` |
-| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `f8ee5863c05111bcc29c918ffd51a7dee5e6b7185fd412797c59c945f1904dfd` |
 
 ## Removed legacy suite
 
@@ -131,7 +126,6 @@ The earlier microG source-fork build and its Magisk packaging were removed on 20
 - `docs/verification-2026-12-05.md`
 - `docs/device-revenge.md`
 - `docs/signature-apps.md`: per-app signature behaviour and the no-root route for each class.
-- `tools/send-fcm-test-push.py`: controlled HTTP v1 test message for a token from the Hualo project.
 - `tools/audit-dependencies.py`: resolves the Gradle runtime classpaths and checks the Maven coordinates against OSV.
 
 ## Licensing

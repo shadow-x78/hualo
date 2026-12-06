@@ -28,5 +28,5 @@ The first runs exposed a core bug: without MCS acknowledgement, Google redeliver
 - A controlled push to Revenge's token is not possible with Hualo's service account: the token belongs to Discord's Firebase project, and Google rejects sends from another project's sender (`SENDER_ID_MISMATCH`). Live Discord messages are the authoritative test, and they pass.
 - Force-stop is not a blocker: the core broadcasts with `FLAG_INCLUDE_STOPPED_PACKAGES`, and a force-stopped Firebase client is woken by `FirebaseInstanceIdReceiver`. Verified with `com.hualo.fcmtest` on this device (`docs/evidence/controlled-push-doze.txt`).
 - Doze is not a blocker when the core is whitelisted: with `mState=IDLE`, screen off and the target force-stopped, a controlled FCM message was delivered and the app posted its notification in 6.36 s.
-- A controlled pipeline test uses `tools/send-fcm-test-push.py` and the `com.hualo.fcmtest` token (the test app is debuggable; tokens are never logged).
+- The controlled pipeline test used the now-removed test sender and temporary client; live Discord pushes remain the authoritative check. Tokens were never logged.
 - No signature-enforcement failure was observed for this build. Apps that do verify Google's certificate still fail before the transport, as documented in the compatibility matrix.

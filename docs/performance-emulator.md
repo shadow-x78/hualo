@@ -14,7 +14,6 @@
 adb root
 adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
 adb install -r store-stub/build/outputs/apk/debug/store-stub-debug.apk
-adb install -r fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk
 adb install -r control-app/build/outputs/apk/debug/control-app-debug.apk
 adb install -r relay-sender/build/outputs/apk/debug/relay-sender-debug.apk
 ```

@@ -10,14 +10,11 @@ import urllib.request
 DEFAULT_MODULES = [
     "cleanroom-core",
     "control-app",
-    "fcm-test-app",
     "relay-sender",
-    "security-probe-app",
     "store-stub",
-    "test-app",
     "cleanroom-fcm",
 ]
-LINE = re.compile(r"[+\\|]\-+ ([\w.\-]+):([\w.\-]+):([^\s()]+)(?: -> ([^\s()]+))?")
+LINE = re.compile(r"-{3} ([\w.\-]+):([\w.\-]+):([^\s()]+)(?: -> ([^\s()]+))?")
 
 
 def resolved(module: str) -> dict[str, str]:

@@ -7,7 +7,7 @@
 | GMS package identity | Supported | `cleanroom-core` installed as `com.google.android.gms` (`0.3.18-cleanroom`). |
 | Token request receiver | Supported | `com.google.iid.TOKEN_REQUEST` implemented. |
 | Legacy GMS registration service | Supported | `com.google.android.c2dm.intent.REGISTER` / `UNREGISTER`, Messenger contract. |
-| Firebase client token acquisition | Supported on Firebase 24 and 26 fallback paths | Real `fcm-test-app` received a 142-character token on both paths. |
+| Firebase client token acquisition | Supported on the Firebase 26 binder path | A real Firebase client received a 142-character token; the verification harness was removed after the audit. |
 | FCM data message delivery | Supported on Firebase 24 and 26 fallback paths | Real HTTP v1 messages received over MCS and delivered to the app. |
 | Notification display | Supported | The test app posted the delivered message, including a controlled FCM notification. |
 | Force-stopped target app | Supported | `FLAG_INCLUDE_STOPPED_PACKAGES` wakes the Firebase receiver; verified on the PPA-LX2. |

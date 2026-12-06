@@ -48,14 +48,14 @@ The log excerpts below were recorded before the package rename later that day; t
 
 Device: `hualo-root` emulator, Android 11 (API 30), core installed as `com.google.android.gms` `0.3.18-cleanroom`.
 
-`security-probe-app` gained buttons for the four transactions and a forged `pkg` claim:
+The temporary probe (removed after the audit) exercised the four transactions and a forged `pkg` claim:
 
 - `what=1`: reply `token=false error=INVALID_SENDER` for a deliberately invalid sender id; log line `resolved messenger package com.hualo.securityprobe` while the claim was `com.hualo.fcmtest`.
 - `what=3`: reply `ack=true` (`docs/evidence/cloud-messaging-binder-ack.png`).
 - `what=4`: reply `ack=true`.
 - `what=5`: reply with an empty data bundle (`error=null`, `unsupported=false`).
 
-`fcm-test-app` (Firebase Messaging 26.0.2), data cleared first:
+The temporary Firebase 26 client, data cleared first:
 
 - token acquired through the binder: log `resolved messenger package com.hualo.fcmtest`, 142-character token;
 - live HTTP v1 data message accepted by Google (`projects/hualo-98333/messages/0:1796578258899371%1bf6fc52f9fd7ecd`);

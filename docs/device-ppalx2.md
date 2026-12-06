@@ -3,14 +3,13 @@
 ## Current clean-room install
 
 ```
-./gradlew :cleanroom-core:assembleDebug :fcm-test-app:assembleDebug
+./gradlew :cleanroom-core:assembleDebug
 adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
 adb shell am start -n com.google.android.gms/com.hualo.cleanroom.core.CoreSetupActivity
-adb install -r fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk
 tools/tune-device.sh
 ```
 
-Then launch `com.hualo.fcmtest` and request a token. Hualo Core registers the token, connects MCS and delivers messages. The sections below describe the current clean-room installation.
+Then launch your messaging app and request a token. Hualo Core registers the token, connects MCS and delivers messages. The sections below describe the current clean-room installation.
 
 ## Evidence collected during planning
 
@@ -67,13 +66,9 @@ Then:
 
 The final verified run listed Brave, Call of Duty, EnhanceFox, Hualo Core, Moodle, Sahm and Windows App, with `Unregistered apps: None`.
 
-## Verify the local bridge
+## Local bridge
 
-1. Install `test-app-debug.apk`.
-2. Allowlist `com.hualo.test` in Hualo Bridge.
-3. Enable the local C2DM transport (it is available because Hualo Bridge shares the core key).
-4. Send the test message.
-5. Open Hualo Test Receiver and confirm the payload and notification.
+The local C2DM bridge is active when Hualo Core and Hualo Bridge share a key. The demo receiver (`test-app`) was removed in the cleanup; use any allowlisted app that registers a C2DM receiver to verify the local path.
 
 ## EMUI specifics
 

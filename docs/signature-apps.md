@@ -5,7 +5,6 @@ Android gives no user-space app a way to pass a Google certificate check. This m
 | App | Package | Signature behaviour | Verified | Recommended route |
 | --- | --- | --- | --- | --- |
 | Revenge | `app.revenge` | No signature rejection observed; Firebase FCM works through Hualo Core | 2026-12-06: live Discord messages delivered, `MESSAGE_CREATE` notification posted | Local execution (current) |
-| Hualo FCM test | `com.hualo.fcmtest` | No signature check | 2026-12-06: token + controlled HTTP v1 notification; 2026-12-07: delivery after reboot | Local execution |
 | Brave, Call of Duty, Moodle, Windows App, Sahm, EnhanceFox | see `compatibility-matrix.md` | Registered without a signature failure in the final source-fork run | Historical run, not re-tested on the clean-room build | Local execution; re-test per app |
 | Cisco IM / Jabber | `com.cisco.im` | Reports the Play Services signature as invalid once a Play Store package exists | Historical observation; not re-tested on the clean-room build | Per-app patch (`docs/signature-patch.md`) or GMS Gateway (`docs/gms-gateway.md`) |
 | Apps requiring Play Integrity verdicts | varies | Server-side attestation cannot be produced by an unsigned core | Repeated observation across apps | Run on real GMS hardware; relay notifications to the Huawei device |
