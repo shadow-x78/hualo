@@ -40,6 +40,8 @@ kotlin {
 dependencies {
     implementation(project(":core-contracts"))
     implementation(project(":gmscore-fcm"))
+    implementation(project(":relay-protocol"))
+    implementation(project(":secure-prefs"))
     implementation(project(":transport-fcm"))
     implementation(project(":transport-hms"))
 }

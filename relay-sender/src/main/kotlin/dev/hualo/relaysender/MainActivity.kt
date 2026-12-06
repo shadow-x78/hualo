@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var config: RelayConfig
     private lateinit var urlField: EditText
     private lateinit var tokenField: EditText
+    private lateinit var allowedField: EditText
     private lateinit var statusView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,9 +49,20 @@ class MainActivity : Activity() {
         tokenField = field("Relay token", config.token)
         root.addView(tokenField, marginTop(10))
 
+        allowedField = field(
+            "Allowed packages (comma separated)",
+            config.allowedPackages.joinToString(", ")
+        )
+        root.addView(allowedField, marginTop(10))
+
         root.addView(button("Save") {
             config.url = urlField.text.toString()
             config.token = tokenField.text.toString()
+            config.allowedPackages = allowedField.text.toString()
+                .split(',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
             refreshStatus()
         }, marginTop(14))
         root.addView(button("Grant notification access") {
@@ -59,6 +71,11 @@ class MainActivity : Activity() {
         root.addView(button("Send test notification") {
             config.url = urlField.text.toString()
             config.token = tokenField.text.toString()
+            config.allowedPackages = allowedField.text.toString()
+                .split(',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
             RelayClient.send(config, "dev.hualo.relaysender", "test", "Hualo relay test", "Forwarding works") { ok, message ->
                 runOnUiThread { statusView.text = if (ok) "Test delivered" else "Test failed: $message" }
             }

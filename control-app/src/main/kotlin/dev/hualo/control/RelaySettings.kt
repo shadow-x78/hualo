@@ -1,6 +1,7 @@
 package dev.hualo.control
 
 import android.content.Context
+import dev.hualo.secureprefs.SecretPrefs
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.security.SecureRandom
@@ -9,6 +10,11 @@ import java.util.Locale
 class RelaySettings(context: Context) {
     private val preferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val secrets = SecretPrefs(
+        context.applicationContext,
+        "hualo.relay.secrets",
+        "hualo.relay.token.v1"
+    )
 
     var enabled: Boolean
         get() = preferences.getBoolean(KEY_ENABLED, false)
@@ -18,13 +24,21 @@ class RelaySettings(context: Context) {
 
     val port: Int = PORT
 
+    @Synchronized
     fun token(): String {
-        val existing = preferences.getString(KEY_TOKEN, null)
-        if (existing != null) return existing
+        secrets.get(KEY_TOKEN)?.let { return it }
+
+        val legacy = preferences.getString(KEY_TOKEN, null)
+        if (legacy != null && legacy.isNotBlank()) {
+            secrets.put(KEY_TOKEN, legacy)
+            preferences.edit().remove(KEY_TOKEN).apply()
+            return legacy
+        }
+
         val bytes = ByteArray(16)
         SecureRandom().nextBytes(bytes)
         val token = bytes.joinToString("") { String.format(Locale.US, "%02x", it.toInt() and 0xFF) }
-        preferences.edit().putString(KEY_TOKEN, token).apply()
+        secrets.put(KEY_TOKEN, token)
         return token
     }
 

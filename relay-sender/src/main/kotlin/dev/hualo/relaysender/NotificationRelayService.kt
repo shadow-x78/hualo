@@ -30,6 +30,7 @@ class NotificationRelayService : NotificationListenerService() {
 
         val config = RelayConfig(this)
         if (!config.isConfigured()) return
+        if (!config.isAllowed(sbn.packageName)) return
         RelayClient.send(
             config = config,
             packageName = sbn.packageName,

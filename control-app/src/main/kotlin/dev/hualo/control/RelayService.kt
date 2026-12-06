@@ -12,13 +12,14 @@ import android.os.IBinder
 import android.util.Log
 import dev.hualo.contracts.diagnostics.JsonValue
 import dev.hualo.contracts.diagnostics.MiniJson
+import dev.hualo.relay.RelayCrypto
+import dev.hualo.relay.RelayEnvelope
 import java.io.BufferedInputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
@@ -29,6 +30,10 @@ class RelayService : Service() {
     private var server: ServerSocket? = null
     private var thread: Thread? = null
     private lateinit var clients: ThreadPoolExecutor
+    private val recentNonces = object : LinkedHashMap<String, Long>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean =
+            size > MAX_NONCES
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -116,15 +121,11 @@ class RelayService : Service() {
             if (method != "POST" || path != "/notify") {
                 return respond(client, 404, "not found")
             }
-            val settings = RelaySettings(this)
-            val supplied = headers["x-hualo-token"]
-            val expectedToken = settings.token()
-            if (supplied == null || !MessageDigest.isEqual(
-                    supplied.toByteArray(StandardCharsets.UTF_8),
-                    expectedToken.toByteArray(StandardCharsets.UTF_8)
-                )
-            ) {
-                return respond(client, 401, "invalid token")
+            val timestamp = headers["x-hualo-timestamp"]?.toLongOrNull()
+            val nonce = headers["x-hualo-nonce"]
+            val signature = headers["x-hualo-signature"]
+            if (timestamp == null || nonce == null || signature == null) {
+                return respond(client, 401, "missing authentication")
             }
 
             val length = headers["content-length"]?.toIntOrNull() ?: 0
@@ -139,7 +140,16 @@ class RelayService : Service() {
                 offset += read
             }
 
-            val root = MiniJson.parse(String(body, StandardCharsets.UTF_8)) as? JsonValue.Obj
+            val settings = RelaySettings(this)
+            val plaintext = RelayCrypto.open(
+                settings.token(),
+                RelayEnvelope(timestamp, nonce, String(body, StandardCharsets.UTF_8), signature)
+            ) ?: return respond(client, 401, "invalid authentication")
+            if (!acceptNonce(nonce)) {
+                return respond(client, 401, "replayed request")
+            }
+
+            val root = MiniJson.parse(String(plaintext, StandardCharsets.UTF_8)) as? JsonValue.Obj
                 ?: return respond(client, 400, "invalid json")
             val title = (root.fields["title"] as? JsonValue.Str)?.value ?: "Relay notification"
             val text = (root.fields["body"] as? JsonValue.Str)?.value ?: ""
@@ -225,6 +235,20 @@ class RelayService : Service() {
         }
     }
 
+    @Synchronized
+    private fun acceptNonce(nonce: String): Boolean {
+        val now = System.currentTimeMillis()
+        val iterator = recentNonces.entries.iterator()
+        while (iterator.hasNext()) {
+            if (now - iterator.next().value > NONCE_WINDOW_MILLIS) {
+                iterator.remove()
+            }
+        }
+        if (recentNonces.containsKey(nonce)) return false
+        recentNonces[nonce] = now
+        return true
+    }
+
     private fun createChannels() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_RELAY) == null) {
@@ -261,6 +285,8 @@ class RelayService : Service() {
         private const val CHANNEL_SERVICE = "hualo_relay_service"
         private const val SERVICE_NOTIFICATION_ID = 8100
         private const val MAX_CLIENTS = 4
+        private const val MAX_NONCES = 256
+        private const val NONCE_WINDOW_MILLIS = 10L * 60L * 1000L
         private const val MAX_PENDING_CLIENTS = 32
         private const val MAX_BODY_BYTES = 64 * 1024
         private const val MAX_LINE_BYTES = 8 * 1024

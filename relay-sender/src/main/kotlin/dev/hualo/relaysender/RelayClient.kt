@@ -1,6 +1,7 @@
 package dev.hualo.relaysender
 
 import dev.hualo.contracts.diagnostics.MiniJson
+import dev.hualo.relay.RelayCrypto
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.StandardCharsets
@@ -27,7 +28,7 @@ object RelayClient {
                     config.url.trimEnd('/') + "/notify"
                 }
                 val target = URL(endpoint)
-                val payload = MiniJson.write(
+                val plaintext = MiniJson.write(
                     MiniJson.obj(
                         "package" to packageName,
                         "id" to id,
@@ -36,6 +37,8 @@ object RelayClient {
                         "when" to System.currentTimeMillis()
                     )
                 ).toByteArray(StandardCharsets.UTF_8)
+                val envelope = RelayCrypto.create(config.token, plaintext)
+                val payload = envelope.body.toByteArray(StandardCharsets.UTF_8)
 
                 val connection = target.openConnection() as HttpURLConnection
                 try {
@@ -44,8 +47,10 @@ object RelayClient {
                     connection.setFixedLengthStreamingMode(payload.size)
                     connection.connectTimeout = 8_000
                     connection.readTimeout = 8_000
-                    connection.setRequestProperty("Content-Type", "application/json")
-                    connection.setRequestProperty("X-Hualo-Token", config.token)
+                    connection.setRequestProperty("Content-Type", "application/octet-stream")
+                    connection.setRequestProperty("X-Hualo-Timestamp", envelope.timestampMillis.toString())
+                    connection.setRequestProperty("X-Hualo-Nonce", envelope.nonce)
+                    connection.setRequestProperty("X-Hualo-Signature", envelope.signature)
                     connection.outputStream.use { it.write(payload) }
                     val status = connection.responseCode
                     val text = (if (status in 200..299) connection.inputStream else connection.errorStream)

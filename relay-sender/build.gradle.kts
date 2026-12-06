@@ -35,4 +35,6 @@ kotlin {
 
 dependencies {
     implementation(project(":core-contracts"))
+    implementation(project(":relay-protocol"))
+    implementation(project(":secure-prefs"))
 }
