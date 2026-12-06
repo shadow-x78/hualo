@@ -4,6 +4,8 @@ Date: 2026-12-06. Device: Huawei PPA-LX2, Android 10 (API 29), EMUI 10.1.1. No r
 
 ## Target
 
+The package names in the log excerpts use the pre-rename `dev.hualo.*` identities; they map to the current `com.hualo.*` names.
+
 - Package: `app.revenge`, version `355.10 - Stable`, targetSdk 36.
 - Manifest declares `com.google.firebase.messaging.FirebaseMessagingService` and `com.google.firebase.iid.FirebaseInstanceIdReceiver` with `com.google.android.c2dm.intent.RECEIVE`.
 - Its GMS dependency is `com.google.android.gms`, which is Hualo Core on this device. `com.revanced.android.gms` is installed separately (for ReVanced YouTube) and is not what Revenge targets.

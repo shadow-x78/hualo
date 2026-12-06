@@ -104,12 +104,12 @@ Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `232a7f0e0687bbff6bb71cb54a16f2f643f65d91b99629947a9aa50113eb0a0d` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `9c5f14fc124f57243f32ce00895f6bab1f001b1321650b11f8bf6f23ccf6d438` |
-| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `f3e6bb2f88c939b1a9fe627f67ba5cfb6e9142ccef23975c44fb9ce97a99db90` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `4c8226485347cc60ebf8440bb74457bd4b0849935616fde6270ccf2aa4622879` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `047441a091a56cb7c9da2814cbe4bfc4bd43dfdedbcfd73d5d53e5713d00eed8` |
-| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `3e0b7953faf37847d55871194705a4a4005edaa18c4658f3c885cb7e3fe0de7b` |
+| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `ddac60084865a664f7560636d5452b185bbce1526a685dd7ff1d8489c455ac1a` |
+| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `20c1e0923f73cb9c7afeca7a495c5c6d09c898abcc628828c7b8ba915525d427` |
+| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `efe959a3cd7a8fd636388250dc3ca8fce5722910c3b2a12536339488ac8b9720` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `cf078ce3b569347244f4545d489f9cfa500f5b1bd41acaf9544f299e0fb21c70` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `2e9f7db54480452b5a86b8bb917cac885d583662eabe5dc5240c2375d84b683d` |
+| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `f8ee5863c05111bcc29c918ffd51a7dee5e6b7185fd412797c59c945f1904dfd` |
 
 ## Removed legacy suite
 

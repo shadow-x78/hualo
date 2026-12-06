@@ -44,6 +44,8 @@ Notification delegation is not used by Hualo Core: inbound messages are delivere
 
 ## Verification (2026-12-06)
 
+The log excerpts below were recorded before the package rename later that day; the applications then used `dev.hualo.*` and now use `com.hualo.*`.
+
 Device: `hualo-root` emulator, Android 11 (API 30), core installed as `com.google.android.gms` `0.3.18-cleanroom`.
 
 `security-probe-app` gained buttons for the four transactions and a forged `pkg` claim:
