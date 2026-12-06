@@ -12,6 +12,8 @@ Working on a Huawei PPA-LX2 (Android 10, EMUI 10.1.1) on 2026-12-05:
 - A real Firebase client (`fcm-test-app`, Firebase Messaging 26) acquired a 142-character FCM token from Hualo Core.
 - Hualo Core connected to Google MCS, received a real FCM HTTP v1 data message, and delivered it to the app.
 - The app displayed the message and posted the notification.
+- Revenge (`app.revenge` 355.10) received live Discord FCM messages through the core and posted its `MESSAGE_CREATE` notification (2026-12-06, `docs/device-revenge.md`).
+- MCS stanzas are acknowledged (`SelectiveAck` + `StreamAck`) and persistent ids are replayed on login; a reconnect no longer duplicates the queued messages.
 - No microG source or APK is part of the clean-room module.
 
 Evidence:
@@ -37,8 +39,8 @@ For apps that must run with real Google Play Services, Hualo Bridge includes a l
 
 ## Remaining work
 
-- Firebase Messaging 26 first tries the newer bound `com.google.android.gms.cloudmessaging.service.START` interface (`ICloudMessagingService`), then falls back to the legacy `com.google.android.c2dm.intent.REGISTER` service. The fallback path works end to end in the tested app; the native `ICloudMessagingService` binder is not implemented for clients that require it without fallback.
-- Battery/Doze hardening and a broader app/device matrix.
+- Firebase Messaging 26's cloud-messaging binder is now implemented and verified: clients bind `com.google.android.c2dm.intent.REGISTER` and speak the `android.os.IMessenger` transaction set (what 1/3/4/5). A cleared Firebase 26 client registered through this path and received a live HTTP v1 message on 2026-12-06. See `docs/cloud-messaging-binder.md`.
+- Battery/Doze hardening has an exact-alarm reconnect chain. On the PPA-LX2, forced Doze (`mState=IDLE`) with the target force-stopped delivered a controlled FCM notification in 6.36 s; force-stopped clients are woken through `FLAG_INCLUDE_STOPPED_PACKAGES` (`docs/evidence/controlled-push-doze.txt`). A broader device matrix is still open.
 - Apps that verify Google's Play Services signature or require Play Integrity cannot be made to pass locally by any user-space app; that is a cryptographic boundary. The no-root paths are a per-app patch, or running the app on a real GMS device through the browser-based GMS Gateway in `docs/gms-gateway.md`. Cisco Jabber is the empirical local example: with the Store stub installed it moves from "Play Store missing" to "signature is invalid".
 
 ## Architecture
@@ -67,7 +69,7 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `relay-protocol` | HMAC-SHA256 and AES-GCM envelope shared by the relay sender and receiver. |
 | `relay-tls` | Self-signed TLS identity and pinned client/server contexts for the relay. |
 | `secure-prefs` | Android Keystore-backed encrypted preference storage. |
-| `security-probe-app` | Test-only forged-package probe for the legacy registration path. |
+| `security-probe-app` | Test-only forged-package probe for the legacy and Messenger registration paths. |
 | `fcm-test-app` | Real Firebase client used to verify the core on device. |
 | `core-contracts` | Pure Kotlin payload, token, delivery and retry logic. |
 | `gmscore-fcm` | Detects the installed core and reports the FCM capability. |
@@ -107,12 +109,12 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `589529fde3153aed4df070739b8b26f88f143a5eaba2fefb7cde74613b8ed8b0` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `f21f9b3bccfe7cf3c74b5b45e4c212c86453882d5c2f95a0e0ceaaa1088add19` |
+| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `232a7f0e0687bbff6bb71cb54a16f2f643f65d91b99629947a9aa50113eb0a0d` |
+| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `9c5f14fc124f57243f32ce00895f6bab1f001b1321650b11f8bf6f23ccf6d438` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `f3e6bb2f88c939b1a9fe627f67ba5cfb6e9142ccef23975c44fb9ce97a99db90` |
 | `control-app/build/outputs/apk/debug/control-app-debug.apk` | `4c8226485347cc60ebf8440bb74457bd4b0849935616fde6270ccf2aa4622879` |
 | `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `047441a091a56cb7c9da2814cbe4bfc4bd43dfdedbcfd73d5d53e5713d00eed8` |
-| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `080c7840594324f11266f0c76d678aa190d12cd79a1e4fbe9bcbe4e9ee949846` |
+| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `3e0b7953faf37847d55871194705a4a4005edaa18c4658f3c885cb7e3fe0de7b` |
 | `build/hualo_gms_bridge-v0.1.0-poc.zip` | `789bd901f163ba842784712f91ca377f852f55edd606a17f16ac72a2b33697b2` |
 
 ## Legacy source-fork suite
@@ -133,6 +135,8 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 - `docs/compatibility-matrix.md`
 - `docs/device-ppalx2.md`
 - `docs/verification-2026-12-05.md`
+- `docs/device-revenge.md`
+- `tools/send-fcm-test-push.py`: controlled HTTP v1 test message for a token from the Hualo project.
 
 ## Licensing
 

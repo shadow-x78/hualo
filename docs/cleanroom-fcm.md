@@ -76,7 +76,7 @@ Evidence:
 - `docs/evidence/cleanroom-fcm-delivered.png`
 - `docs/evidence/cleanroom-fcm-notification.png`
 
-Limitation: Firebase Messaging 26 first attempts the newer bound `com.google.android.gms.cloudmessaging.service.START` interface (`ICloudMessagingService`). The clean-room core does not implement that binder, but Firebase 26 falls back to the legacy registration service in the tested app, and token + message delivery succeeded. Apps that require the new binder without fallback need that interface added next.
+Limitation: Firebase Messaging 26 uses the bound `com.google.android.c2dm.intent.REGISTER` service and the Messenger IPC transaction set (what 1/3/4/5) after a GMS version gate. The clean-room core implements that contract; a cleared Firebase 26 client registered a real 142-character token through it and received a live HTTP v1 message on 2026-12-06. `docs/cloud-messaging-binder.md` records the wire contract and the probe evidence.
 
 A lightweight `store-stub` module provides the `com.android.vending` package for apps that only check whether a Play Store exists. It is a normal app with no root requirement. Cisco Jabber moved past the "Play Store missing" check with it, then failed on Google's signature itself, confirming the cryptographic boundary.
 
@@ -114,8 +114,7 @@ Completed for a user-facing core:
 
 Remaining:
 
-- the newer Firebase 26 cloud-messaging binder service (`ICloudMessagingService`);
-- battery/Doze hardening and a device matrix beyond the test app;
+- battery/Doze hardening on a broader device matrix (the reconnect chain now uses an exact one-shot alarm and re-arms itself);
 - signature-enforcement handling (apps that verify Google's certificate remain unsupported without root or system spoofing).
 
 Live test inputs:
@@ -125,17 +124,27 @@ Live test inputs:
 
 The protocol library itself does not read or store those credentials at runtime.
 
-## Milestone 3: GMS Binder surface
+## Milestone 3: cloud-messaging binder (complete)
 
-Firebase clients do not speak MCS directly. They bind to `com.google.android.gms` and request a token through Google's Binder interfaces. This milestone requires implementing:
+Firebase clients do not speak MCS directly. Play Services Cloud Messaging 17.4 binds the service `com.google.android.gms` with action `com.google.android.c2dm.intent.REGISTER` and sends `android.os.Message` objects over Messenger IPC. The interface descriptor is `android.os.IMessenger` (the older `com.google.android.gms.iid.IMessengerCompat` is also accepted by the client). The core implements:
 
-- the GMS service broker binding action and Binder transaction layout;
-- `GetServiceRequest`/`IGmsCallbacks` parcel handling;
-- the GCM service registration and unregistration calls;
-- the version/availability responses that Firebase checks;
-- the Firebase Installations token path when the client requires it.
+- `what=1` token register/delete, two-way, reply `data."data"` carrying `registration_id`, `unregistered` or `error`;
+- `what=3` message handled and `what=4` retain proxied notifications, one-way, reply `ack=true`;
+- `what=5` get proxied notification data, two-way, empty `data` bundle when nothing is retained;
+- `unsupported=true` for any unknown transaction;
+- caller package resolution from the UID, never from the bundle claim (`pkg`).
 
-This is the largest reverse-engineering part. It will be implemented against the Firebase SDK's public client classes and verified with a clean test app before any third-party app is attempted.
+Files: `cleanroom-core/.../LegacyRegisterService.kt` and `TokenRegistrar.kt`. Wire contract, security notes and verification evidence: `docs/cloud-messaging-binder.md`.
+
+## Message acknowledgement
+
+The MCS server keeps a persistent queue per device. Hualo now acknowledges every data stanza and never sees it again after a reconnect:
+
+- `SelectiveAck` (IQ extension 12) with the stanza's persistent id (or message id) after the app dispatch;
+- `StreamAck` (IQ extension 13) with the last received stream id;
+- the last 128 persistent ids are stored in core preferences and sent as `received_persistent_id` on the next login.
+
+Verified on the PPA-LX2 on 2026-12-06: a reconnect after the fix stored 24 ids and delivered 0 of the previously queued 24 on the following login, where older builds redelivered the whole queue every reconnect. Tests: `McsClientTest`, `McsCodecTest`.
 
 ## Milestone 4: delivery and integration
 

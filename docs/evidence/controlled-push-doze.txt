@@ -1,0 +1,21 @@
+Hualo controlled push + Doze test
+Device: Huawei PPA-LX2, Android 10 (API 29), 2026-12-06
+Core: com.google.android.gms 0.3.18-cleanroom (user app, debuggable debug build)
+Target: dev.hualo.fcmtest, force-stopped, device forced into Doze (mState=IDLE)
+
+1) Doze force-idle, screen off, target force-stopped
+   - FCM v1 accepted: projects/hualo-98333/messages/0:1796584026228073%1bf6fc521bf6fc52
+   - HualoCoreDelivery: Delivered 5C32827E to dev.hualo.fcmtest
+   - app process started: 22856
+   - delivery latency: 6360 ms after send
+   - NotificationRecord for dev.hualo.fcmtest changed id (844655047 -> 868336245), importance 4
+
+2) Force-stop wake path
+   - ActivityManager: Start proc ... dev.hualo.fcmtest/u0a543 for broadcast
+     {dev.hualo.fcmtest/com.google.firebase.iid.FirebaseInstanceIdReceiver}
+   - The core broadcast uses Intent.FLAG_INCLUDE_STOPPED_PACKAGES.
+
+3) Background notification
+   - FCM v1 accepted: projects/hualo-98333/messages/0:1796583796649010%1bf6fc521bf6fc52
+   - HualoCoreDelivery: Delivered 5C21ED17 to dev.hualo.fcmtest
+   - app notification active on its own channel; posted by the app, not by the core.

@@ -44,34 +44,41 @@ class LegacyRegisterService : Service() {
         override fun handleMessage(message: Message) {
             val service = serviceRef.get() ?: return
             val data = message.data ?: return
+            val replyTo = message.replyTo
+
+            // Firebase's Messenger IPC (play-services-cloud-messaging) sends the request
+            // bundle in data."data" with the caller package in data."pkg".
+            if (message.what in CALL_REGISTER..CALL_GET_PROXIED &&
+                message.obj == null &&
+                replyTo != null &&
+                data.getBundle("data") != null
+            ) {
+                handleMessengerCall(service, message, data, replyTo)
+                return
+            }
+
             val extras = data.getBundle("data") ?: data
             val uid = callingUid
             val packageName = resolvePackage(service, data, extras, message.obj, uid) ?: return
             Log.d(TAG, "resolved legacy package $packageName")
             val delete = extras.getString("delete") == "1" ||
                 service.boundAction == ACTION_UNREGISTER
-            val replyTo = message.replyTo ?: return
+            if (replyTo == null) return
             val what = message.what
             val id = message.arg1
 
             Thread({
                 val outcome = TokenRegistrar.register(service, packageName, extras, delete)
-                val result = Bundle()
-                when {
-                    outcome.delete -> result.putString("unregistered", "1")
-                    !outcome.token.isNullOrEmpty() -> result.putString("registration_id", outcome.token)
-                    else -> result.putString("error", outcome.error ?: "SERVICE_NOT_AVAILABLE")
-                }
-
                 try {
                     if (what == 0) {
-                        val intent = Intent(ACTION_LEGACY_REGISTRATION).putExtras(result)
+                        val intent = Intent(ACTION_LEGACY_REGISTRATION)
+                            .putExtras(TokenRegistrar.outcomeExtras(outcome))
                         val response = Message.obtain()
                         response.obj = intent
                         replyTo.send(response)
                     } else {
                         val wrapper = Bundle()
-                        wrapper.putBundle("data", result)
+                        wrapper.putBundle("data", TokenRegistrar.outcomeExtras(outcome))
                         val response = Message.obtain()
                         response.what = what
                         response.arg1 = id
@@ -82,6 +89,80 @@ class LegacyRegisterService : Service() {
                     Log.w(TAG, "Could not send the legacy registration reply", error)
                 }
             }, "hualo-legacy-register").start()
+        }
+
+        private fun handleMessengerCall(
+            service: LegacyRegisterService,
+            message: Message,
+            data: Bundle,
+            replyTo: Messenger
+        ) {
+            val request = data.getBundle("data") ?: Bundle.EMPTY
+            val what = message.what
+            val id = message.arg1
+
+            when (what) {
+                CALL_REGISTER -> {
+                    val claimed = data.getString("pkg")
+                    val packageName = when {
+                        claimed != null && isPackageForUid(service, callingUid, claimed) -> claimed
+                        callingUid > 0 ->
+                            service.packageManager.getPackagesForUid(callingUid)
+                                .orEmpty()
+                                .firstOrNull { it != service.packageName }
+                        else -> null
+                    }
+                    if (packageName == null) {
+                        replyMessenger(replyTo, what, id, errorBundle("PHONE_REGISTRATION_ERROR"))
+                        return
+                    }
+                    Log.d(TAG, "resolved messenger package $packageName")
+                    val delete = request.getString("delete") == "1"
+                    Thread({
+                        val outcome = TokenRegistrar.register(service, packageName, request, delete)
+                        val dataBundle = Bundle()
+                        dataBundle.putBundle("data", TokenRegistrar.outcomeExtras(outcome))
+                        replyMessenger(replyTo, what, id, dataBundle)
+                    }, "hualo-messenger-register").start()
+                }
+                CALL_MESSAGE_HANDLED, CALL_RETAIN_PROXIED -> {
+                    val ack = Bundle()
+                    ack.putBoolean("ack", true)
+                    replyMessenger(replyTo, what, id, ack)
+                }
+                CALL_GET_PROXIED -> {
+                    // Retained proxy notifications are not produced by Hualo; an empty
+                    // data bundle is the valid "nothing retained" answer.
+                    val empty = Bundle()
+                    empty.putBundle("data", Bundle.EMPTY)
+                    replyMessenger(replyTo, what, id, empty)
+                }
+                else -> {
+                    val unsupported = Bundle()
+                    unsupported.putBoolean("unsupported", true)
+                    replyMessenger(replyTo, what, id, unsupported)
+                }
+            }
+        }
+
+        private fun errorBundle(error: String): Bundle {
+            val outcome = Bundle()
+            outcome.putString("error", error)
+            val wrapper = Bundle()
+            wrapper.putBundle("data", outcome)
+            return wrapper
+        }
+
+        private fun replyMessenger(replyTo: Messenger, what: Int, id: Int, data: Bundle) {
+            try {
+                val response = Message.obtain()
+                response.what = what
+                response.arg1 = id
+                response.data = data
+                replyTo.send(response)
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not send the messenger reply", error)
+            }
         }
 
         private fun resolvePackage(
@@ -124,5 +205,12 @@ class LegacyRegisterService : Service() {
         const val ACTION_REGISTER = "com.google.android.c2dm.intent.REGISTER"
         const val ACTION_UNREGISTER = "com.google.android.c2dm.intent.UNREGISTER"
         const val ACTION_LEGACY_REGISTRATION = "com.google.android.c2dm.intent.REGISTRATION"
+
+        // Message.what values of the Firebase Messenger IPC contract
+        // (play-services-cloud-messaging: Rpc.CALL_REGISTER, CALL_MESSAGE_HANDLED, ...).
+        const val CALL_REGISTER = 1
+        const val CALL_MESSAGE_HANDLED = 3
+        const val CALL_RETAIN_PROXIED = 4
+        const val CALL_GET_PROXIED = 5
     }
 }

@@ -22,9 +22,15 @@ class McsService : Service() {
     private val running = AtomicBoolean(false)
     private var worker: Thread? = null
 
+    private val store by lazy { CoreStore(this) }
+
     private val listener = object : McsListener {
         override fun onMessage(message: McsDataMessage) {
             MessageDispatcher.dispatch(this@McsService, message)
+            val persistentId = message.persistentId ?: message.id
+            if (!persistentId.isNullOrEmpty()) {
+                store.rememberPersistentId(persistentId)
+            }
         }
     }
 
@@ -67,7 +73,8 @@ class McsService : Service() {
                     resource = identity.androidId.toString(),
                     authToken = identity.securityToken.toString(),
                     deviceId = "android-" + java.lang.Long.toHexString(identity.androidId),
-                    settings = listOf(McsSetting("new_vc", "1"))
+                    settings = listOf(McsSetting("new_vc", "1")),
+                    receivedPersistentIds = store.loadPersistentIds()
                 )
 
                 val response = client.connect(login)

@@ -19,12 +19,22 @@ object CoreWatchdog {
             Intent(context, CoreReconnectReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.setInexactRepeating(
-            AlarmManager.ELAPSED_REALTIME_WAKEUP,
-            SystemClock.elapsedRealtime() + INTERVAL_MILLIS,
-            INTERVAL_MILLIS,
-            pendingIntent
-        )
+        val triggerAt = SystemClock.elapsedRealtime() + INTERVAL_MILLIS
+        // targetSdk 29 may use exact alarms without SCHEDULE_EXACT_ALARM; the alarm fires
+        // in Doze and the receiver re-arms the next one.
+        try {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerAt,
+                pendingIntent
+            )
+        } catch (error: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerAt,
+                pendingIntent
+            )
+        }
     }
 }
 

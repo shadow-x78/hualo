@@ -28,16 +28,25 @@ class MainActivity : Activity() {
         override fun handleMessage(message: Message) {
             val intent = message.obj as? Intent
             val bundle = intent?.extras ?: message.data
-            val hasToken = !bundle?.getString("registration_id").isNullOrEmpty()
-            val error = bundle?.getString("error") ?: bundle?.getString("unregistered")
-            resultView.text = "reply received\ntoken=${hasToken}\nerror=$error"
+            val nested = bundle?.getBundle("data")
+            val hasToken = !(nested ?: bundle)?.getString("registration_id").isNullOrEmpty()
+            val error = (nested ?: bundle)?.getString("error")
+                ?: bundle?.getString("error")
+                ?: nested?.getString("unregistered")
+            val ack = bundle?.getBoolean("ack") == true
+            val unsupported = bundle?.getBoolean("unsupported") == true
+            resultView.text = "reply received\nwhat=${message.what}\n" +
+                "token=$hasToken\nerror=$error\nack=$ack\nunsupported=$unsupported"
         }
     }
+
+    private var pendingAction: (() -> Unit)? = null
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             messenger = service?.let { Messenger(it) }
-            sendForgedRequest()
+            pendingAction?.invoke()
+            pendingAction = null
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -87,9 +96,42 @@ class MainActivity : Activity() {
             Button(this).apply {
                 text = "Send forged request"
                 isAllCaps = false
-                setOnClickListener { bindAndSend() }
+                setOnClickListener { bindAndSend { sendForgedRequest() } }
             },
             topMargin(16)
+        )
+
+        root.addView(
+            Button(this).apply {
+                text = "Modern binder: register (what=1)"
+                isAllCaps = false
+                setOnClickListener { bindAndSend { sendModern(CALL_REGISTER) } }
+            },
+            topMargin(10)
+        )
+        root.addView(
+            Button(this).apply {
+                text = "Modern binder: message handled (what=3)"
+                isAllCaps = false
+                setOnClickListener { bindAndSend { sendModern(CALL_MESSAGE_HANDLED) } }
+            },
+            topMargin(10)
+        )
+        root.addView(
+            Button(this).apply {
+                text = "Modern binder: retain proxied (what=4)"
+                isAllCaps = false
+                setOnClickListener { bindAndSend { sendModern(CALL_RETAIN_PROXIED) } }
+            },
+            topMargin(10)
+        )
+        root.addView(
+            Button(this).apply {
+                text = "Modern binder: get proxied (what=5)"
+                isAllCaps = false
+                setOnClickListener { bindAndSend { sendModern(CALL_GET_PROXIED) } }
+            },
+            topMargin(10)
         )
 
         resultView = TextView(this).apply {
@@ -102,15 +144,58 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
-    private fun bindAndSend() {
+    private fun bindAndSend(action: () -> Unit) {
         if (messenger != null) {
-            sendForgedRequest()
+            action()
             return
         }
+        pendingAction = action
         val intent = Intent("com.google.android.c2dm.intent.REGISTER")
             .setPackage("com.google.android.gms")
         val bound = bindService(intent, connection, Context.BIND_AUTO_CREATE)
         resultView.text = if (bound) "binding to core" else "bind failed"
+    }
+
+    private fun sendModern(what: Int) {
+        val sender = senderField.text.toString().trim()
+        val claimed = claimedField.text.toString().trim()
+        if (sender.isEmpty() || claimed.isEmpty()) {
+            resultView.text = "sender and claimed package are required"
+            return
+        }
+
+        val inner = Bundle().apply {
+            putString("sender", sender)
+            putString("subtype", sender)
+            putString("scope", "*")
+            putString("gmp_app_id", "1:$sender:android:0000000000000000")
+            putString("gmsv", "252432036")
+            putString("osv", "29")
+            putString("app_ver", "1")
+            putString("app_ver_name", "1.0")
+            putString("firebase-app-name-hash", "probe")
+            if (what != CALL_REGISTER) {
+                putString("google.message_id", "hualo-probe")
+                putInt("google.product_id", 111881501)
+            }
+        }
+        inner.putString("delete", "0")
+        val data = Bundle().apply {
+            putBoolean("oneWay", what != CALL_REGISTER && what != CALL_GET_PROXIED)
+            putString("pkg", claimed)
+            putBundle("data", inner)
+        }
+        val message = Message.obtain(null, what, 41, 0).apply {
+            this.data = data
+            replyTo = Messenger(replyHandler)
+        }
+
+        try {
+            messenger?.send(message)
+            resultView.text = "modern request sent\nwhat=$what\nclaimed=$claimed"
+        } catch (error: Exception) {
+            resultView.text = "send failed: ${error.message}"
+        }
     }
 
     private fun sendForgedRequest() {
@@ -161,4 +246,11 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private companion object {
+        const val CALL_REGISTER = 1
+        const val CALL_MESSAGE_HANDLED = 3
+        const val CALL_RETAIN_PROXIED = 4
+        const val CALL_GET_PROXIED = 5
+    }
 }

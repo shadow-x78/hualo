@@ -65,8 +65,12 @@ data class McsIq(
     val type: Int?,
     val id: String?,
     val extensionId: Int?,
-    val extensionData: ByteArray?
+    val extensionData: ByteArray?,
+    val lastStreamIdReceived: Int? = null,
+    val status: Long? = null
 )
+
+data class McsStreamAck(val lastStreamIdReceived: Int?, val status: Long = 0L)
 
 object McsCodec {
 
@@ -211,6 +215,31 @@ object McsCodec {
         for (id in ack.ids) string(1, id)
     }.toByteArray()
 
+    fun encodeStreamAck(ack: McsStreamAck): ByteArray = ProtoWriter().apply {
+        int32(2, IQ_TYPE_SET)
+        string(3, "")
+        message(7) {
+            int32(1, EXTENSION_STREAM_ACK)
+            bytes(2, ByteArray(0))
+        }
+        ack.lastStreamIdReceived?.let { int32(10, it) }
+        int64(12, ack.status)
+    }.toByteArray()
+
+    fun encodeSelectiveAckIq(
+        ack: McsSelectiveAck,
+        lastStreamIdReceived: Int?
+    ): ByteArray = ProtoWriter().apply {
+        int32(2, IQ_TYPE_SET)
+        string(3, "")
+        message(7) {
+            int32(1, EXTENSION_SELECTIVE_ACK)
+            bytes(2, encodeSelectiveAck(ack))
+        }
+        lastStreamIdReceived?.let { int32(10, it) }
+        int64(12, 0L)
+    }.toByteArray()
+
     fun decodeSelectiveAck(bytes: ByteArray): McsSelectiveAck {
         val ids = ArrayList<String>()
         val reader = ProtoReader(bytes)
@@ -229,6 +258,8 @@ object McsCodec {
         var id: String? = null
         var extensionId: Int? = null
         var extensionData: ByteArray? = null
+        var lastStreamIdReceived: Int? = null
+        var status: Long? = null
 
         val reader = ProtoReader(bytes)
         while (reader.hasMore()) {
@@ -247,11 +278,17 @@ object McsCodec {
                         }
                     }
                 }
+                10 -> lastStreamIdReceived = reader.readInt32()
+                12 -> status = reader.readInt64()
                 else -> reader.skip(reader.wireType(tag))
             }
         }
-        return McsIq(type, id, extensionId, extensionData)
+        return McsIq(type, id, extensionId, extensionData, lastStreamIdReceived, status)
     }
+
+    private const val IQ_TYPE_SET = 1
+    private const val EXTENSION_SELECTIVE_ACK = 12
+    private const val EXTENSION_STREAM_ACK = 13
 
     private fun encodeHeartbeat(heartbeat: McsHeartbeat): ByteArray = ProtoWriter().apply {
         heartbeat.streamId?.let { int32(1, it) }

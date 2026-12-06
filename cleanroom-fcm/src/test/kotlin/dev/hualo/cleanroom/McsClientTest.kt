@@ -89,6 +89,15 @@ class McsClientTest {
         assertEquals("message-1", received?.id)
         assertEquals("com.example.app", received?.category)
 
+        val acks = transport.written.filter { it.first == McsProtocol.TAG_IQ_STANZA }
+        assertEquals(2, acks.size)
+        val selective = McsCodec.decodeIq(acks[0].second)
+        assertEquals(12, selective.extensionId)
+        assertEquals(listOf("message-1"), McsCodec.decodeSelectiveAck(selective.extensionData!!).ids)
+        val stream = McsCodec.decodeIq(acks[1].second)
+        assertEquals(13, stream.extensionId)
+        assertEquals(1, stream.type)
+
         client.close()
     }
 

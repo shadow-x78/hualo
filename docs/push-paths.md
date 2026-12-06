@@ -7,7 +7,7 @@ Hualo Core does not invent notifications. It replaces the Google Play Services t
 There are five practical paths:
 
 1. **Legacy FCM through Hualo Core**: the app has a `com.google.android.c2dm.intent.RECEIVE` receiver and/or a `FirebaseMessagingService`. Hualo Core registers the token and receives MCS messages, then delivers the normal C2DM broadcast. The app posts its own notification. This works for many games, chat apps, Outlook, Moodle and similar apps.
-2. **New Firebase 26 binder**: the app uses `com.google.android.gms.cloudmessaging.service.START` / `ICloudMessagingService` without a legacy fallback. Hualo Core does not implement that binder yet. Token registration can fail even though the rest of the path exists.
+2. **Firebase 26 binder**: the app uses the Play Services Cloud Messaging binder (`com.google.android.c2dm.intent.REGISTER` + Messenger IPC, transactions 1/3/4/5) without a legacy fallback. Hualo Core implements that contract; a cleared Firebase 26 client registered and received a live message through it on 2026-12-06.
 3. **Play Games / Play Integrity / signature checks**: the notification transport may be FCM and may work, but the app can refuse to sign in, load or operate. A local user-space shim cannot satisfy Google's signature or server-side integrity. Use the GMS Gateway (`docs/gms-gateway.md`) or a per-app patch; a patch still cannot fix Play Integrity.
 4. **Huawei Push / HMS**: the app talks to Huawei's push service. It works natively on the Huawei phone and does not need Hualo Core.
 5. **Own push / WebSocket / polling**: the app runs its own connection or polls a server. It works if the app and its servers work without Google; Hualo is not involved.

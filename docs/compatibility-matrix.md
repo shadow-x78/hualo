@@ -9,9 +9,11 @@
 | Legacy GMS registration service | Supported | `com.google.android.c2dm.intent.REGISTER` / `UNREGISTER`, Messenger contract. |
 | Firebase client token acquisition | Supported on Firebase 24 and 26 fallback paths | Real `fcm-test-app` received a 142-character token on both paths. |
 | FCM data message delivery | Supported on Firebase 24 and 26 fallback paths | Real HTTP v1 messages received over MCS and delivered to the app. |
-| Notification display | Supported | The test app posted the delivered message. |
+| Notification display | Supported | The test app posted the delivered message, including a controlled FCM notification. |
+| Force-stopped target app | Supported | `FLAG_INCLUDE_STOPPED_PACKAGES` wakes the Firebase receiver; verified on the PPA-LX2. |
+| Doze / forced idle | Supported with core whitelisted | Controlled high-priority FCM delivered in 6.36 s at `mState=IDLE`; target force-stopped. |
 | Check-in and MCS | Supported | Live Google check-in and MCS login. |
-| Firebase 26 native cloud-messaging binder | Pending | `ICloudMessagingService` / `cloudmessaging.service.START` not implemented; legacy fallback verified. |
+| Firebase 26 cloud-messaging binder | Supported | Messenger IPC contract on `com.google.android.c2dm.intent.REGISTER` (what 1/3/4/5) implemented; real Firebase 26 token + HTTP v1 delivery verified 2026-12-06 (`docs/cloud-messaging-binder.md`). |
 | Play Store package presence | Supported by Hualo Store Stub | Lightweight `com.android.vending` package; Cisco moved past the Play Store check. |
 | Signature-enforcing apps (core) | Unsupported | Cisco failed with `signature is invalid`; the core does not spoof Google. |
 | Signature-enforcing apps (per-app patch) | Verified on a controlled app | The app check was patched; token and message delivery succeeded. Third-party re-signing caveats apply. |

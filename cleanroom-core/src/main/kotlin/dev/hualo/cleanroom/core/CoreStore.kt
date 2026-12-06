@@ -59,6 +59,21 @@ class CoreStore(context: Context) {
         }
     }
 
+    @Synchronized
+    fun loadPersistentIds(): List<String> {
+        val encoded = preferences.getString(KEY_PERSISTENT_IDS, null) ?: return emptyList()
+        return encoded.split('\n').filter { it.isNotEmpty() }
+    }
+
+    @Synchronized
+    fun rememberPersistentId(id: String) {
+        if (id.isEmpty()) return
+        val current = loadPersistentIds()
+        if (current.contains(id)) return
+        val next = (current + id).takeLast(MAX_PERSISTENT_IDS)
+        preferences.edit().putString(KEY_PERSISTENT_IDS, next.joinToString("\n")).commit()
+    }
+
     private fun encrypt(plaintext: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
@@ -104,6 +119,8 @@ class CoreStore(context: Context) {
         const val TAG = "HualoCoreStore"
         const val PREFERENCES_NAME = "hualo.cleanroom.core"
         const val KEY_IDENTITY = "identity"
+        const val KEY_PERSISTENT_IDS = "persistent_ids"
+        const val MAX_PERSISTENT_IDS = 128
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "hualo.cleanroom.checkin.v1"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

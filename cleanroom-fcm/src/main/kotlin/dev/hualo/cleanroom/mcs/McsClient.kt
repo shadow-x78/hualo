@@ -138,6 +138,11 @@ class McsClient(
                 val message = McsCodec.decodeDataMessage(frame.payload)
                 message.streamId?.let { lastStreamIdReceived = it }
                 listener.onMessage(message)
+                val persistentId = message.persistentId ?: message.id
+                if (!persistentId.isNullOrEmpty()) {
+                    sendSelectiveAck(listOf(persistentId))
+                }
+                sendStreamAck()
             }
             McsProtocol.TAG_CLOSE -> return false
             McsProtocol.TAG_IQ_STANZA -> Unit
@@ -154,6 +159,33 @@ class McsClient(
             transport.writeFrame(
                 McsProtocol.TAG_HEARTBEAT_PING,
                 McsCodec.encodeHeartbeatPing(heartbeat)
+            )
+        }
+    }
+
+    fun sendSelectiveAck(ids: List<String>) {
+        if (ids.isEmpty()) return
+        synchronized(writeLock) {
+            transport.writeFrame(
+                McsProtocol.TAG_IQ_STANZA,
+                McsCodec.encodeSelectiveAckIq(
+                    McsSelectiveAck(ids),
+                    lastStreamIdReceived
+                )
+            )
+        }
+    }
+
+    fun sendStreamAck() {
+        synchronized(writeLock) {
+            transport.writeFrame(
+                McsProtocol.TAG_IQ_STANZA,
+                McsCodec.encodeStreamAck(
+                    McsStreamAck(
+                        lastStreamIdReceived = lastStreamIdReceived,
+                        status = 0L
+                    )
+                )
             )
         }
     }

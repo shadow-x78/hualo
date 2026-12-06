@@ -5,6 +5,7 @@ import dev.hualo.cleanroom.mcs.McsCodec
 import dev.hualo.cleanroom.mcs.McsLoginRequest
 import dev.hualo.cleanroom.mcs.McsProtocol
 import dev.hualo.cleanroom.mcs.McsSelectiveAck
+import dev.hualo.cleanroom.mcs.McsStreamAck
 import dev.hualo.cleanroom.mcs.McsSetting
 import dev.hualo.cleanroom.proto.ProtoReader
 import dev.hualo.cleanroom.proto.ProtoWriter
@@ -130,6 +131,30 @@ class McsCodecTest {
     fun `selective ack round trips`() {
         val encoded = McsCodec.encodeSelectiveAck(McsSelectiveAck(listOf("a", "b", "c")))
         assertEquals(listOf("a", "b", "c"), McsCodec.decodeSelectiveAck(encoded).ids)
+    }
+
+    @Test
+    fun `stream ack encodes a SET iq with extension 13`() {
+        val encoded = McsCodec.encodeStreamAck(McsStreamAck(lastStreamIdReceived = 77, status = 0L))
+        val iq = McsCodec.decodeIq(encoded)
+        assertEquals(1, iq.type)
+        assertEquals("", iq.id)
+        assertEquals(13, iq.extensionId)
+        assertEquals(77, iq.lastStreamIdReceived)
+        assertEquals(0L, iq.status)
+    }
+
+    @Test
+    fun `selective ack iq encodes extension 12 with ids`() {
+        val encoded = McsCodec.encodeSelectiveAckIq(
+            McsSelectiveAck(listOf("p1", "p2")),
+            lastStreamIdReceived = 9
+        )
+        val iq = McsCodec.decodeIq(encoded)
+        assertEquals(1, iq.type)
+        assertEquals(12, iq.extensionId)
+        assertEquals(9, iq.lastStreamIdReceived)
+        assertEquals(listOf("p1", "p2"), McsCodec.decodeSelectiveAck(iq.extensionData!!).ids)
     }
 
     @Test

@@ -126,20 +126,17 @@ object TokenRegistrar {
         extras: Bundle,
         outcome: RegistrationOutcome
     ) {
+        replyBundle(context, packageName, app, messenger, extras, outcomeExtras(outcome))
+    }
+
+    fun outcomeExtras(outcome: RegistrationOutcome): Bundle {
+        val result = Bundle()
         when {
-            outcome.delete -> reply(context, packageName, app, messenger, extras, "unregistered", "1")
-            !outcome.token.isNullOrEmpty() ->
-                reply(context, packageName, app, messenger, extras, "registration_id", outcome.token)
-            else -> reply(
-                context,
-                packageName,
-                app,
-                messenger,
-                extras,
-                "error",
-                outcome.error ?: "SERVICE_NOT_AVAILABLE"
-            )
+            outcome.delete -> result.putString("unregistered", "1")
+            !outcome.token.isNullOrEmpty() -> result.putString("registration_id", outcome.token)
+            else -> result.putString("error", outcome.error ?: "SERVICE_NOT_AVAILABLE")
         }
+        return result
     }
 
     fun reply(
@@ -151,8 +148,20 @@ object TokenRegistrar {
         key: String,
         value: String
     ) {
-        val reply = Intent()
-        reply.putExtra(key, value)
+        val result = Bundle()
+        result.putString(key, value)
+        replyBundle(context, packageName, app, messenger, extras, result)
+    }
+
+    fun replyBundle(
+        context: Context,
+        packageName: String,
+        app: PendingIntent?,
+        messenger: Messenger?,
+        extras: Bundle,
+        result: Bundle
+    ) {
+        val reply = Intent().putExtras(result)
         extras.getString("kid")?.let { reply.putExtra("kid", it) }
 
         if (messenger != null) {
