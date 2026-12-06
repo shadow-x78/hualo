@@ -13,6 +13,7 @@ DEFAULT_MODULES = [
     "relay-sender",
     "store-stub",
     "cleanroom-fcm",
+    "hualo-ui",
 ]
 LINE = re.compile(r"-{3} ([\w.\-]+):([\w.\-]+):([^\s()]+)(?: -> ([^\s()]+))?")
 

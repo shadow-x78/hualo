@@ -13,5 +13,5 @@ Android gives no user-space app a way to pass a Google certificate check. This m
 
 - Local execution is preferred when the app only checks package presence or version.
 - If the app verifies the certificate, patch only the app's own check and expect server-side trust to remain a risk.
-- If the app needs Play Integrity or server trust, run it on a real GMS device; use the relay for notifications and the gateway for the full interface.
+- If the app needs Play Integrity or server trust, run it on a real GMS device; use the relay for notifications and the gateway for the full interface. The relay forwards all apps by default; switch it to selected apps or add exclusions for anything sensitive.
 - Never install a same-name clone: Android will attribute notifications to Hualo, and the clone is not the original app.

@@ -4,7 +4,7 @@ Hualo is a GMS/FCM compatibility project for Huawei devices without Google Mobil
 
 ## UI
 
-Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose, Material3 1.5.0, expressive motion and shapes). Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-bridge-light.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
+Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-bridge-light.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
 
 ## Status
 
