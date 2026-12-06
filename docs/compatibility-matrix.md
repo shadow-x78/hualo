@@ -79,16 +79,21 @@ The core reported `Unregistered apps: None` and a connected Cloud Messaging sess
 
 ### Achieved
 
-1. Hualo Core builds from the pinned source and reports its Hualo version.
+1. Hualo Core builds from the clean-room source and reports its Hualo version.
 2. Hualo Core and Hualo Store share the Hualo signing key.
 3. Cloud Messaging connects and survives with Doze/background tuning.
 4. Seven apps registered, including fresh apps with no prior token.
 5. Hualo Bridge holds the C2DM permission and the local bridge delivers a complete payload.
 6. Diagnostics report capabilities without claiming signature-enforcing apps work.
 
+### Completed after the second audit
+
+1. Real third-party notification observed: Revenge received live Discord FCM messages and posted `MESSAGE_CREATE` notifications (2026-12-06).
+2. Reboot persistence verified on the PPA-LX2 (2026-12-07): after a reboot the core started its foreground MCS service without being opened; a controlled HTTP v1 message was delivered and the app posted its notification.
+3. Second device verified on the Android 11 `hualo-root` emulator: the renamed core installed, launched and ran the foreground MCS service with the renamed components.
+4. Signature-enforcing apps classified in `docs/signature-apps.md`.
+
 ### Pending
 
-1. Observe a real notification from a third-party backend event.
-2. Verify reboot persistence on this device.
-3. Verify the clean-room install after a reboot on a second device.
-4. Record signature-enforcing apps as unsupported in a per-app matrix.
+1. Repeat the install on a second physical device.
+2. Re-test the historical app list on the clean-room build.

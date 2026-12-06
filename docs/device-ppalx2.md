@@ -99,3 +99,10 @@ The final verified run listed Brave, Call of Duty, EnhanceFox, Hualo Core, Moodl
 - Screen and stay-on settings changed for testing were restored.
 
 See `docs/verification-2026-12-05.md` and `docs/compatibility-matrix.md`.
+
+## Clean-room reboot verification 2026-12-07
+
+- `adb reboot`; the core started its foreground `McsService` without the setup activity being opened.
+- The token for `com.hualo.fcmtest` survived the reboot.
+- A controlled HTTP v1 notification was accepted and delivered: `HualoCoreDelivery: Delivered 83DCE3B8 to com.hualo.fcmtest`; the app started from the broadcast and posted its notification.
+- The renamed core was also installed and launched on the Android 11 `hualo-root` emulator; the foreground MCS service and renamed components were present.

@@ -130,6 +130,7 @@ The earlier microG source-fork build and its Magisk packaging were removed on 20
 - `docs/device-ppalx2.md`
 - `docs/verification-2026-12-05.md`
 - `docs/device-revenge.md`
+- `docs/signature-apps.md`: per-app signature behaviour and the no-root route for each class.
 - `tools/send-fcm-test-push.py`: controlled HTTP v1 test message for a token from the Hualo project.
 - `tools/audit-dependencies.py`: resolves the Gradle runtime classpaths and checks the Maven coordinates against OSV.
 
