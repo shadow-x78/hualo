@@ -1,6 +1,5 @@
 package com.hualo.control
 
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -8,143 +7,173 @@ import android.graphics.Canvas
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.Base64
-import android.view.Gravity
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoEmptyState
+import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoPrimaryButton
+import com.hualo.ui.HualoTonalButton
 
-class NotificationCenterActivity : Activity() {
-    private val ui by lazy { UiKit(this) }
+class NotificationCenterActivity : ComponentActivity() {
     private val store by lazy { RelayNotificationStore(this) }
+    private var entries by mutableStateOf<List<RelayNotificationStore.Entry>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = ui.color(R.color.background)
-        window.navigationBarColor = ui.color(R.color.background)
-        render()
-    }
-
-    private fun render() {
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            setBackgroundColor(ui.color(R.color.background))
-        }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(ui.dp(18), ui.dp(20), ui.dp(18), ui.dp(28))
-        }
-        scroll.addView(root, ui.matchWrap())
-
-        root.addView(
-            ui.textView(
-                getString(R.string.notification_center_title),
-                26f,
-                ui.color(R.color.text_primary),
-                true
-            )
-        )
-        root.addView(
-            ui.body(getString(R.string.notification_center_hint)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 6)
-        )
-
-        val entries = store.entries()
-        if (entries.isEmpty()) {
-            root.addView(
-                ui.body(getString(R.string.notification_center_empty)),
-                ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 18)
-            )
-        } else {
-            val clear = ui.button(getString(R.string.notification_center_clear), accent = false)
-            clear.setOnClickListener {
-                store.clear()
-                render()
-            }
-            root.addView(clear, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 14))
-            entries.forEach { entry ->
-                root.addView(
-                    card(entry),
-                    ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 12)
-                )
+        setContent {
+            HualoExpressiveTheme {
+                Column {
+                    androidx.compose.material3.Scaffold { inner ->
+                        Column(Modifier.padding(inner)) {
+                            Column(Modifier.padding(horizontal = 18.dp, vertical = 18.dp)) {
+                                Text(
+                                    getString(R.string.notification_center_title),
+                                    style = MaterialTheme.typography.headlineMedium
+                                )
+                                HualoCaption(getString(R.string.notification_center_hint))
+                                if (entries.isEmpty()) {
+                                    HualoEmptyState(getString(R.string.notification_center_empty))
+                                } else {
+                                    HualoTonalButton(getString(R.string.notification_center_clear)) {
+                                        store.clear()
+                                        refresh()
+                                    }
+                                }
+                            }
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                    start = 16.dp, end = 16.dp, bottom = 24.dp
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(entries) { entry ->
+                                    NotificationCard(entry)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
-
-        setContentView(scroll)
+        refresh()
     }
 
-    private fun card(entry: RelayNotificationStore.Entry): LinearLayout {
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    private fun refresh() {
+        entries = store.entries()
+    }
+
+    @Composable
+    private fun NotificationCard(entry: RelayNotificationStore.Entry) {
         val note = entry.notification
-        val card = ui.card()
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.TOP
-        }
-        val icon = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ui.dp(44), ui.dp(44))
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            setImageBitmap(decode(note.smallIconBase64) ?: appIcon(note.packageName))
-        }
-        row.addView(icon)
-        val text = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(ui.dp(12), 0, 0, 0)
-        }
-        text.addView(ui.label(note.appLabel))
-        text.addView(
-            ui.textView(note.title, 15f, ui.color(R.color.text_primary), true),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 3)
-        )
-        if (note.body.isNotBlank()) {
-            text.addView(
-                ui.body(note.body),
-                ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 3)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { openPackage(note.packageName) },
+            shape = MaterialTheme.shapes.largeIncreased,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
-        }
-        text.addView(
-            ui.caption(
-                DateUtils.getRelativeTimeSpanString(
-                    entry.receivedAt,
-                    System.currentTimeMillis(),
-                    DateUtils.MINUTE_IN_MILLIS
-                ).toString()
-            ),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 5)
-        )
-        row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        card.addView(row)
-
-        card.setOnClickListener {
-            val launch = packageManager.getLaunchIntentForPackage(note.packageName)
-            if (launch != null) {
-                startActivity(launch)
-            } else {
-                Toast.makeText(
-                    this,
-                    getString(R.string.notification_center_remote),
-                    Toast.LENGTH_SHORT
-                ).show()
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val icon = decode(note.smallIconBase64) ?: appIcon(note.packageName)
+                if (icon != null) {
+                    Image(
+                        bitmap = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(44.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(note.appLabel, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        note.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                    if (note.body.isNotBlank()) {
+                        Text(
+                            note.body,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
+                    HualoCaption(
+                        DateUtils.getRelativeTimeSpanString(
+                            entry.receivedAt,
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS
+                        ).toString()
+                    )
+                }
             }
         }
-        return card
     }
 
-    private fun decode(encoded: String?): Bitmap? {
+    private fun openPackage(packageName: String) {
+        val launch = packageManager.getLaunchIntentForPackage(packageName)
+        if (launch != null) {
+            startActivity(launch)
+        } else {
+            Toast.makeText(
+                this,
+                getString(R.string.notification_center_remote),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun decode(encoded: String?): ImageBitmap? {
         if (encoded.isNullOrBlank() || encoded.length > 48 * 1024) return null
         return runCatching {
             val bytes = Base64.decode(encoded, Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
         }.getOrNull()
     }
 
-    private fun appIcon(packageName: String): Bitmap? {
+    private fun appIcon(packageName: String): ImageBitmap? {
         val drawable = runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
             ?: return null
         val bitmap = Bitmap.createBitmap(44, 44, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, 44, 44)
         drawable.draw(canvas)
-        return bitmap
+        return bitmap.asImageBitmap()
     }
 }

@@ -1,81 +1,83 @@
 package com.hualo.cleanroom.core
 
-import android.app.Activity
 import android.content.Intent
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
-import kotlin.math.roundToInt
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoPrimaryButton
+import com.hualo.ui.HualoScreen
+import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoTonalButton
 
-class CoreSetupActivity : Activity() {
-    private lateinit var statusView: TextView
+class CoreSetupActivity : ComponentActivity() {
+    private var batteryExempt by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CoreServiceStarter.start(this)
         CoreWatchdog.schedule(this)
+        batteryExempt = isIgnoringBatteryOptimizations()
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(48), dp(24), dp(24))
-            setBackgroundColor(0xFF0B1412.toInt())
-        }
-
-        root.addView(
-            TextView(this).apply {
-                text = "Hualo Core"
-                textSize = 26f
-                setTextColor(0xFFEAF6F1.toInt())
-                setTypeface(typeface, Typeface.BOLD)
+        setContent {
+            HualoExpressiveTheme {
+                CoreScreen()
             }
-        )
-        root.addView(
-            TextView(this).apply {
-                text = "The clean-room FCM core runs as a normal user app. No root or system modification is required."
-                textSize = 14f
-                setTextColor(0xFF93ACA4.toInt())
-                setPadding(0, dp(12), 0, 0)
-            }
-        )
-
-        statusView = TextView(this).apply {
-            textSize = 13f
-            setTextColor(0xFFEAF6F1.toInt())
-            setPadding(0, dp(16), 0, 0)
         }
-        root.addView(statusView)
-
-        root.addView(
-            button("Disable battery optimization") { requestBatteryExemption() },
-            marginTop(16)
-        )
-        root.addView(
-            button("App settings and auto-start") { openAppSettings() },
-            marginTop(10)
-        )
-        root.addView(
-            button("Start cloud messaging") {
-                CoreServiceStarter.start(this)
-                toast("Cloud messaging service started")
-            },
-            marginTop(10)
-        )
-
-        setContentView(root)
     }
 
-    override fun onResume() {
-        super.onResume()
-        statusView.text = if (isIgnoringBatteryOptimizations()) {
-            "Battery optimization: exempt"
-        } else {
-            "Battery optimization: active (can interrupt push)"
+    @Composable
+    private fun CoreScreen() {
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            batteryExempt = isIgnoringBatteryOptimizations()
+        }
+
+        HualoScreen(
+            title = "Hualo Core",
+            subtitle = "Clean-room FCM core"
+        ) {
+            HualoSectionCard("Status") {
+                Text(
+                    "The core runs as a normal user app. No root or system modification is required.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                HualoCaption(
+                    if (batteryExempt) {
+                        "Battery optimization: exempt"
+                    } else {
+                        "Battery optimization: active (can interrupt push)"
+                    }
+                )
+                HualoCaption(
+                    if (batteryExempt) {
+                        "Push delivery can survive Doze when the device is idle."
+                    } else {
+                        "Exempt the core to keep the MCS connection alive in Doze."
+                    }
+                )
+            }
+
+            HualoSectionCard("Actions") {
+                HualoPrimaryButton("Disable battery optimization") { requestBatteryExemption() }
+                HualoTonalButton("App settings and auto-start") { openAppSettings() }
+                HualoTonalButton("Start cloud messaging") {
+                    CoreServiceStarter.start(this@CoreSetupActivity)
+                    toast("Cloud messaging service started")
+                }
+            }
         }
     }
 
@@ -109,27 +111,6 @@ class CoreSetupActivity : Activity() {
     private fun isIgnoringBatteryOptimizations(): Boolean =
         getSystemService(PowerManager::class.java)
             ?.isIgnoringBatteryOptimizations(packageName) == true
-
-    private fun button(text: String, onClick: () -> Unit): Button =
-        Button(this).apply {
-            this.text = text
-            isAllCaps = false
-            textSize = 14f
-            setTextColor(0xFF052019.toInt())
-            setBackgroundColor(0xFF56E0B0.toInt())
-            stateListAnimator = null
-            minHeight = dp(44)
-            setOnClickListener { onClick() }
-        }
-
-    private fun marginTop(topDp: Int): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(topDp) }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).roundToInt()
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()

@@ -1,32 +1,45 @@
 package com.hualo.relaysender
 
-import android.app.Activity
-import android.app.NotificationManager
-import android.service.notification.NotificationListenerService
+import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import android.service.notification.NotificationListenerService
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.hualo.relay.ForwardingMode
 import com.hualo.relay.RelayNotification
-import kotlin.math.roundToInt
+import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoField
+import com.hualo.ui.HualoPrimaryButton
+import com.hualo.ui.HualoScreen
+import com.hualo.ui.HualoSegmentedChoice
+import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoTonalButton
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var config: RelayConfig
-    private lateinit var urlField: EditText
-    private lateinit var tokenField: EditText
-    private lateinit var fingerprintField: EditText
-    private lateinit var allowedField: EditText
-    private lateinit var statusView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,155 +49,173 @@ class MainActivity : Activity() {
         )
         RelaySenderService.start(this)
         if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        window.statusBarColor = 0xFF0B1412.toInt()
-        window.navigationBarColor = 0xFF0B1412.toInt()
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            setBackgroundColor(0xFF0B1412.toInt())
-        }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(28), dp(20), dp(28))
-        }
-        scroll.addView(root, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
-
-        root.addView(label("Hualo Relay Sender", 26f, true))
-        root.addView(label("Forward notifications from this GMS device to Hualo Bridge on the Huawei phone.", 13f, false))
-
-        urlField = field("Relay server URL", config.url)
-        root.addView(urlField, marginTop(20))
-        tokenField = field("Relay token", config.token)
-        root.addView(tokenField, marginTop(10))
-        fingerprintField = field("Server TLS SHA-256 pin", config.fingerprint)
-        root.addView(fingerprintField, marginTop(10))
-
-        allowedField = field(
-            "Allowed packages (comma separated)",
-            config.allowedPackages.joinToString(", ")
-        )
-        root.addView(allowedField, marginTop(10))
-
-        root.addView(button("Save") {
-            config.url = urlField.text.toString()
-            config.token = tokenField.text.toString()
-            config.fingerprint = fingerprintField.text.toString()
-            config.allowedPackages = allowedField.text.toString()
-                .split(',')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
-            refreshStatus()
-        }, marginTop(14))
-        root.addView(button("Grant notification access") {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }, marginTop(8))
-        root.addView(button("Send test notification") {
-            config.url = urlField.text.toString()
-            config.token = tokenField.text.toString()
-            config.fingerprint = fingerprintField.text.toString()
-            config.allowedPackages = allowedField.text.toString()
-                .split(',')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
-            RelayClient.send(
-                config,
-                RelayNotification(
-                    packageName = "com.hualo.relaysender",
-                    appLabel = "Hualo Relay Sender",
-                    sourceId = "test",
-                    title = "Hualo relay test",
-                    body = "Forwarding works",
-                    subText = null,
-                    channelId = null,
-                    channelName = null,
-                    color = null,
-                    whenMillis = System.currentTimeMillis(),
-                    category = null,
-                    number = null,
-                    smallIconBase64 = null,
-                    largeIconBase64 = null
-                )
-            ) { ok, message ->
-                runOnUiThread { statusView.text = if (ok) "Test delivered" else "Test failed: $message" }
+        setContent {
+            HualoExpressiveTheme {
+                RelaySenderScreen()
             }
-        }, marginTop(8))
-
-        statusView = label("", 13f, false)
-        root.addView(statusView, marginTop(16))
-        setContentView(scroll)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refreshStatus()
-    }
-
-    private fun refreshStatus() {
-        val manager = getSystemService(NotificationManager::class.java)
-        val component = ComponentName(this, NotificationRelayService::class.java)
-        val access = manager.isNotificationListenerAccessGranted(component)
-        statusView.text = if (access) {
-            "Notification access: granted\nConfigured: ${config.isConfigured()}"
-        } else {
-            "Notification access: not granted\nOpen the system settings and allow Hualo Relay Sender."
         }
     }
 
-    private fun field(hintText: String, initial: String): EditText =
-        EditText(this).apply {
-            hint = hintText
-            setText(initial)
-            textSize = 14f
-            setTextColor(0xFFEAF6F1.toInt())
-            setHintTextColor(0xFF93ACA4.toInt())
-            background = rounded(0xFF0F1A18.toInt())
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            setSingleLine()
+    @Composable
+    private fun RelaySenderScreen() {
+        var url by remember { mutableStateOf(config.url) }
+        var token by remember { mutableStateOf(config.token) }
+        var fingerprint by remember { mutableStateOf(config.fingerprint) }
+        var mode by remember { mutableStateOf(config.mode) }
+        var selected by remember { mutableStateOf(config.allowedPackages.sorted().joinToString(", ")) }
+        var excluded by remember { mutableStateOf(config.excludedPackages.sorted().joinToString(", ")) }
+        var status by remember { mutableStateOf("") }
+        var confirmAll by remember { mutableStateOf(false) }
+
+        fun persist() {
+            config.url = url
+            config.token = token
+            config.fingerprint = fingerprint
+            config.mode = mode
+            config.allowedPackages = splitPackages(selected)
+            config.excludedPackages = splitPackages(excluded)
         }
 
-    private fun button(text: String, onClick: () -> Unit): Button =
-        Button(this).apply {
-            this.text = text
-            isAllCaps = false
-            textSize = 14f
-            setTextColor(0xFF052019.toInt())
-            background = rounded(0xFF56E0B0.toInt())
-            stateListAnimator = null
-            setOnClickListener { onClick() }
+        fun refreshStatus() {
+            val manager = getSystemService(android.app.NotificationManager::class.java)
+            val access = manager.isNotificationListenerAccessGranted(
+                ComponentName(this, NotificationRelayService::class.java)
+            )
+            status = buildString {
+                append(if (access) "Notification access: granted" else "Notification access: not granted")
+                append("\nConfigured: ${config.isConfigured()}")
+                append(if (mode == ForwardingMode.ALL) "\nForwarding: all apps" else "\nForwarding: selected apps")
+            }
         }
 
-    private fun label(text: String, size: Float, bold: Boolean): TextView =
-        TextView(this).apply {
-            this.text = text
-            textSize = size
-            setTextColor(0xFFEAF6F1.toInt())
-            setPadding(0, dp(6), 0, dp(6))
-            if (bold) setTypeface(typeface, Typeface.BOLD)
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshStatus() }
+
+        if (confirmAll) {
+            AlertDialog(
+                onDismissRequest = { confirmAll = false },
+                title = { Text("Forward all notifications?") },
+                text = {
+                    Text(
+                        "Every notification this device shows, except Hualo apps, will be sent " +
+                            "to Hualo Bridge over the configured relay. Notification contents can " +
+                            "include sensitive information."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        mode = ForwardingMode.ALL
+                        confirmAll = false
+                        refreshStatus()
+                    }) { Text("Forward all") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmAll = false }) { Text("Cancel") }
+                }
+            )
         }
 
-    private fun rounded(color: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(12).toFloat()
-            setStroke(dp(1), 0xFF22332E.toInt())
+        HualoScreen(
+            title = "Hualo Relay Sender",
+            subtitle = "Forward notifications from this GMS device to Hualo Bridge"
+        ) {
+            HualoSectionCard("Relay server") {
+                HualoField(url, "Server URL", { url = it })
+                HualoField(token, "Relay token", { token = it }, secret = true)
+                HualoField(fingerprint, "Server TLS SHA-256 pin", { fingerprint = it })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HualoPrimaryButton("Save") {
+                        persist()
+                        refreshStatus()
+                    }
+                }
+            }
+
+            HualoSectionCard("Forwarding") {
+                HualoSegmentedChoice(
+                    options = listOf("All apps", "Selected apps"),
+                    selectedIndex = if (mode == ForwardingMode.ALL) 0 else 1,
+                    onSelect = { index ->
+                        val next = if (index == 0) ForwardingMode.ALL else ForwardingMode.SELECTED
+                        when {
+                            next == ForwardingMode.ALL && mode != ForwardingMode.ALL -> confirmAll = true
+                            else -> {
+                                mode = next
+                                refreshStatus()
+                            }
+                        }
+                    }
+                )
+                if (mode == ForwardingMode.ALL) {
+                    HualoCaption("All apps are forwarded except Hualo packages, system UI and the exclusions below.")
+                    HualoField(
+                        value = excluded,
+                        label = "Excluded packages (comma separated)",
+                        onValueChange = { excluded = it },
+                        singleLine = false,
+                        minLines = 2
+                    )
+                } else {
+                    HualoCaption("Only the packages below are forwarded.")
+                    HualoField(
+                        value = selected,
+                        label = "Allowed packages (comma separated)",
+                        onValueChange = { selected = it },
+                        singleLine = false,
+                        minLines = 2
+                    )
+                }
+            }
+
+            HualoSectionCard("Device access") {
+                HualoCaption(status)
+                HualoTonalButton("Grant notification access") {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+            }
+
+            HualoSectionCard("Test") {
+                HualoPrimaryButton("Send test notification") {
+                    persist()
+                    RelayClient.send(
+                        config,
+                        RelayNotification(
+                            packageName = "com.hualo.relaysender",
+                            appLabel = "Hualo Relay Sender",
+                            sourceId = "test",
+                            title = "Hualo relay test",
+                            body = "Forwarding works",
+                            subText = null,
+                            channelId = null,
+                            channelName = null,
+                            color = null,
+                            whenMillis = System.currentTimeMillis(),
+                            category = null,
+                            number = null,
+                            smallIconBase64 = null,
+                            largeIconBase64 = null
+                        )
+                    ) { ok, message ->
+                        runOnUiThread {
+                            status = if (ok) "Test delivered" else "Test failed: $message"
+                        }
+                    }
+                }
+            }
+
+            Text(
+                "Notification contents leave this device through the relay. Keep the token private.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
+    }
 
-    private fun marginTop(topDp: Int): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(topDp) }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).roundToInt()
+    private fun splitPackages(value: String): Set<String> =
+        value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 }

@@ -1,6 +1,8 @@
 package com.hualo.relaysender
 
 import android.content.Context
+import com.hualo.relay.ForwardingMode
+import com.hualo.relay.ForwardingPolicy
 import com.hualo.secureprefs.SecretPrefs
 
 class RelayConfig(context: Context) {
@@ -46,13 +48,37 @@ class RelayConfig(context: Context) {
     var allowedPackages: Set<String>
         get() = preferences.getStringSet(KEY_ALLOWED, emptySet()) ?: emptySet()
         set(value) {
-            preferences.edit().putStringSet(KEY_ALLOWED, HashSet(value.map { it.trim() }.filter { it.isNotEmpty() })).apply()
+            preferences.edit().putStringSet(KEY_ALLOWED, HashSet(normalize(value))).apply()
         }
 
-    fun isAllowed(packageName: String): Boolean = allowedPackages.contains(packageName)
+    var excludedPackages: Set<String>
+        get() = preferences.getStringSet(KEY_EXCLUDED, emptySet()) ?: emptySet()
+        set(value) {
+            preferences.edit().putStringSet(KEY_EXCLUDED, HashSet(normalize(value))).apply()
+        }
+
+    var mode: ForwardingMode
+        get() {
+            val stored = preferences.getString(KEY_MODE, null)
+            if (stored != null) {
+                return runCatching { ForwardingMode.valueOf(stored) }.getOrDefault(ForwardingMode.ALL)
+            }
+            return if (allowedPackages.isEmpty()) ForwardingMode.ALL else ForwardingMode.SELECTED
+        }
+        set(value) {
+            preferences.edit().putString(KEY_MODE, value.name).apply()
+        }
+
+    fun policy(): ForwardingPolicy =
+        ForwardingPolicy(mode, allowedPackages, excludedPackages)
+
+    fun isAllowed(packageName: String): Boolean = policy().shouldForward(packageName)
 
     fun isConfigured(): Boolean =
-        url.isNotBlank() && token.isNotBlank() && fingerprint.isNotBlank() && allowedPackages.isNotEmpty()
+        url.isNotBlank() && token.isNotBlank() && fingerprint.isNotBlank()
+
+    private fun normalize(values: Set<String>): List<String> =
+        values.map { it.trim() }.filter { it.isNotEmpty() }
 
     private companion object {
         const val PREFERENCES_NAME = "hualo.relay.sender"
@@ -60,5 +86,7 @@ class RelayConfig(context: Context) {
         const val KEY_TOKEN = "token"
         const val KEY_FINGERPRINT = "tls_fingerprint"
         const val KEY_ALLOWED = "allowed_packages"
+        const val KEY_EXCLUDED = "excluded_packages"
+        const val KEY_MODE = "forwarding_mode"
     }
 }

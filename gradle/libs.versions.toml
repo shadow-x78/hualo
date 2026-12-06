@@ -4,18 +4,30 @@
 
 # ── Versions ──
 [versions]
-agp = "8.5.2"
-kotlin = "2.0.21"
-compileSdk = "34"
+agp = "9.3.1"
+kotlin = "2.4.21"
+compileSdk = "37"
 minSdk = "29"
 targetSdk = "34"
 junit = "4.13.2"
 bouncycastle = "1.87"
+composeBom = "2025.12.00"
+activityCompose = "1.10.1"
+lifecycle = "2.9.4"
+material3 = "1.5.0"
 
 # ── Libraries ──
 [libraries]
 junit = { module = "junit:junit", version.ref = "junit" }
 bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-activity = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+compose-lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
 
 # ── Plugins ──
 [plugins]
@@ -23,3 +35,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

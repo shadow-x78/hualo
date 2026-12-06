@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -13,6 +14,10 @@ android {
         targetSdk = 29
         versionCode = 252_432_036
         versionName = "0.3.18-cleanroom"
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     buildTypes {
@@ -38,6 +43,13 @@ kotlin {
 }
 
 dependencies {
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(project(":hualo-ui"))
+    implementation(libs.compose.activity)
+    implementation(libs.compose.lifecycle)
+    debugImplementation(libs.compose.ui.tooling)
+
     implementation(project(":cleanroom-fcm"))
     implementation(project(":core-contracts"))
 }

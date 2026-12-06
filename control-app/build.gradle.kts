@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -45,6 +46,13 @@ kotlin {
 }
 
 dependencies {
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(project(":hualo-ui"))
+    implementation(libs.compose.activity)
+    implementation(libs.compose.lifecycle)
+    debugImplementation(libs.compose.ui.tooling)
+
     implementation(project(":core-contracts"))
     implementation(project(":gmscore-fcm"))
     implementation(project(":relay-protocol"))

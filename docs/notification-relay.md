@@ -53,13 +53,13 @@ The TLS layer protects the URL, headers, timing and payload metadata. The HMAC +
 3. Enter the Huawei server URL with `https://` and port `8788`.
 4. Enter the relay token.
 5. Enter the TLS SHA-256 pin exactly as shown by Hualo Bridge, with or without colons.
-6. Enter the package allowlist, for example `com.microsoft.office.outlook, com.microsoft.teams`. The sender forwards nothing until a package is listed.
+6. Choose **All apps** (default) to forward every notification the sender can read, or **Selected apps** and enter an allowlist such as `com.microsoft.office.outlook, com.microsoft.teams`. In all-apps mode, use exclusions for packages that must not leave the GMS device.
 7. Save, then grant notification access to Hualo Relay Sender.
 8. Open the sender once after every install/update so it can request a listener rebind and start its foreground service.
 9. Use **Send test notification** to verify the link.
-10. Run the signature-checking apps on this device. Only allowlisted notifications are forwarded.
+10. Run the signature-checking apps on this device. In all-apps mode every visible notification is forwarded except Hualo packages, system UI and the exclusions.
 
-If the TLS pin is wrong, the sender reports a handshake failure and nothing is posted. If the relay sender is reinstalled, open it once; otherwise Huawei may not rebind the notification listener until a reboot.
+If the TLS pin is wrong, the sender reports a handshake failure and nothing is posted. If the relay sender is reinstalled, open it once; otherwise Huawei may not rebind the notification listener until a reboot. Existing configurations with a non-empty allowlist migrate to selected-apps mode; empty configurations start in all-apps mode.
 
 ## Notification identity
 
@@ -73,7 +73,7 @@ The relay sender also runs a low-importance foreground service. This keeps the n
 
 ## Security
 
-- The sender reads only notifications from the packages in its allowlist (plus the listener access granted by the user).
+- The sender reads the notifications the user grants through listener access. All-apps mode forwards everything except Hualo packages, system UI and user exclusions; selected-apps mode forwards only the allowlist.
 - The receiver accepts TLS 1.2/1.3 connections only; cleartext HTTP is disabled.
 - The sender pins the server certificate's SHA-256 fingerprint and fails closed on mismatch.
 - The receiver authenticates and decrypts every request before posting.

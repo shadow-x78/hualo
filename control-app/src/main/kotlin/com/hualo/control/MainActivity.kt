@@ -1,7 +1,6 @@
 package com.hualo.control
 
 import android.Manifest
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -9,21 +8,26 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.text.InputType
-import android.view.Gravity
-import android.widget.Button
-import android.widget.CompoundButton
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.Switch
-import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import com.hualo.contracts.Capability
 import com.hualo.contracts.CapabilityIds
 import com.hualo.contracts.CapabilityStatus
@@ -37,72 +41,212 @@ import com.hualo.transport.fcm.Diagnostics
 import com.hualo.transport.fcm.FcmBroadcastContract
 import com.hualo.transport.fcm.FcmTransport
 import com.hualo.transport.hms.HmsAdapterRegistry
+import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoEmptyState
+import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoField
+import com.hualo.ui.HualoPrimaryButton
+import com.hualo.ui.HualoScreen
+import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoSwitchRow
+import com.hualo.ui.HualoTonalButton
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
-    private val ui by lazy { UiKit(this) }
     private val transport: FcmTransport by lazy { HualoApp.transport }
     private val probe: CapabilityProbe by lazy { HualoApp.probe }
     private val hmsRegistry: HmsAdapterRegistry by lazy { HualoApp.hmsRegistry }
-
-    private lateinit var deviceLine: TextView
-    private lateinit var relaySwitch: Switch
-    private lateinit var relayInfo: TextView
     private val relaySettings by lazy { RelaySettings(this) }
-    private lateinit var coreStatusView: TextView
-    private lateinit var coreDetailView: TextView
-    private lateinit var coreSettingsButton: Button
-    private lateinit var cloudMessagingButton: Button
-    private lateinit var coreInfoButton: Button
-    private lateinit var delegatedCard: LinearLayout
-    private lateinit var transportCard: LinearLayout
-    private lateinit var allowlistCard: LinearLayout
-    private lateinit var testCard: LinearLayout
-    private lateinit var enabledSwitch: Switch
-    private lateinit var capabilitiesContainer: LinearLayout
-    private lateinit var allowlistContainer: LinearLayout
-    private lateinit var allowlistInput: EditText
-    private lateinit var targetInput: EditText
-    private lateinit var titleInput: EditText
-    private lateinit var bodyInput: EditText
-    private lateinit var resultView: TextView
-    private lateinit var diagnosticsView: TextView
 
-    private val onTransportToggle = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-        transport.settings.enabled = isChecked
-        refreshAll()
-    }
+    private var device by mutableStateOf("")
+    private var coreInstalled by mutableStateOf(false)
+    private var coreStatus by mutableStateOf("")
+    private var coreDetail by mutableStateOf("")
+    private var relayEnabled by mutableStateOf(false)
+    private var relayInfo by mutableStateOf("")
+    private var localBridge by mutableStateOf(false)
+    private var transportEnabled by mutableStateOf(false)
+    private var capabilities by mutableStateOf<List<Capability>>(emptyList())
+    private var allowlist by mutableStateOf<List<String>>(emptyList())
+    private var allowlistInput by mutableStateOf("")
+    private var testTarget by mutableStateOf("")
+    private var testTitle by mutableStateOf("")
+    private var testBody by mutableStateOf("")
+    private var resultText by mutableStateOf("")
+    private var resultIsError by mutableStateOf(false)
+    private var diagnostics by mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = ui.color(R.color.background)
-        window.navigationBarColor = ui.color(R.color.background)
-
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            setBackgroundColor(ui.color(R.color.background))
+        testTarget = getString(R.string.test_default_package)
+        testTitle = getString(R.string.test_default_title)
+        testBody = getString(R.string.test_default_body)
+        setContent {
+            HualoExpressiveTheme {
+                BridgeScreen()
+            }
         }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(ui.dp(18), ui.dp(20), ui.dp(18), ui.dp(28))
+    }
+
+    @Composable
+    private fun BridgeScreen() {
+        HualoScreen(
+            title = getString(R.string.app_name),
+            subtitle = device.ifBlank { getString(R.string.screen_subtitle) }
+        ) {
+            HualoSectionCard(getString(R.string.core_card_title)) {
+                Text(
+                    coreStatus,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (coreInstalled) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    }
+                )
+                HualoCaption(coreDetail)
+                HualoCaption(getString(R.string.core_guidance))
+                HualoPrimaryButton(getString(R.string.open_core_settings), coreInstalled) {
+                    openCoreSettings()
+                }
+                HualoTonalButton(getString(R.string.open_cloud_messaging), coreInstalled) {
+                    openCloudMessaging()
+                }
+                HualoTonalButton(getString(R.string.battery_settings), coreInstalled) {
+                    openBatterySettings()
+                }
+                HualoTonalButton(getString(R.string.app_info), coreInstalled) {
+                    openCoreAppInfo()
+                }
+            }
+
+            HualoSectionCard(getString(R.string.relay_title)) {
+                HualoCaption(getString(R.string.relay_hint))
+                HualoSwitchRow(
+                    title = getString(R.string.relay_enable),
+                    subtitle = null,
+                    checked = relayEnabled,
+                    onCheckedChange = { toggleRelay(it) }
+                )
+                SelectionContainer {
+                    Text(
+                        relayInfo,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                HualoTonalButton(getString(R.string.notification_center)) {
+                    startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
+                }
+                HualoTonalButton(getString(R.string.relay_copy)) { copyRelayToken() }
+                HualoTonalButton(getString(R.string.relay_copy_fingerprint)) { copyRelayFingerprint() }
+            }
+
+            if (!localBridge) {
+                HualoSectionCard(getString(R.string.delegated_title)) {
+                    HualoCaption(getString(R.string.delegated_body))
+                    HualoTonalButton(getString(R.string.open_cloud_messaging)) { openCloudMessaging() }
+                }
+            }
+
+            if (localBridge) {
+                HualoSectionCard(getString(R.string.transport_card_title)) {
+                    HualoSwitchRow(
+                        title = getString(R.string.transport_enabled),
+                        subtitle = getString(R.string.transport_hint),
+                        checked = transportEnabled,
+                        onCheckedChange = { enabled ->
+                            transport.settings.enabled = enabled
+                            refreshAll()
+                        }
+                    )
+                    capabilities.forEach { capability ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    capabilityLabel(capability.id),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    statusLabel(capability.status),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = statusColor(capability.status)
+                                )
+                            }
+                            HualoCaption(capability.detail)
+                        }
+                    }
+                }
+
+                HualoSectionCard(getString(R.string.allowlist_title)) {
+                    HualoCaption(getString(R.string.allowlist_hint))
+                    HualoField(
+                        value = allowlistInput,
+                        label = getString(R.string.allowlist_input_hint),
+                        onValueChange = { allowlistInput = it }
+                    )
+                    HualoPrimaryButton(getString(R.string.add)) { addPackage() }
+                    if (allowlist.isEmpty()) {
+                        HualoCaption(getString(R.string.allowlist_empty))
+                    } else {
+                        allowlist.forEach { packageName ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(packageName, style = MaterialTheme.typography.bodyMedium)
+                                HualoTonalButton(getString(R.string.remove)) {
+                                    transport.allowlistStore.remove(packageName)
+                                    refreshAll()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HualoSectionCard(getString(R.string.test_title)) {
+                    HualoCaption(getString(R.string.test_hint))
+                    HualoField(testTarget, getString(R.string.test_target_hint), { testTarget = it })
+                    HualoField(testTitle, getString(R.string.test_message_title_hint), { testTitle = it })
+                    HualoField(
+                        value = testBody,
+                        label = getString(R.string.test_message_body_hint),
+                        onValueChange = { testBody = it },
+                        singleLine = false,
+                        minLines = 2
+                    )
+                    HualoPrimaryButton(getString(R.string.send_test)) { sendTest() }
+                    if (resultText.isNotBlank()) {
+                        Text(
+                            resultText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (resultIsError) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
+                        )
+                    }
+                }
+            }
+
+            HualoSectionCard(getString(R.string.diagnostics_title)) {
+                HualoTonalButton(getString(R.string.refresh)) { refreshDiagnostics() }
+                HualoTonalButton(getString(R.string.copy)) { copyDiagnostics() }
+                SelectionContainer {
+                    Text(
+                        diagnostics,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            HualoCaption(getString(R.string.footer_note))
         }
-        scroll.addView(root, ui.matchWrap())
-
-        buildHeader(root)
-        buildCoreCard(root)
-        buildRelayCard(root)
-        delegatedCard = buildDelegatedCard(root)
-        transportCard = buildTransportCard(root)
-        allowlistCard = buildAllowlistCard(root)
-        testCard = buildTestCard(root)
-        buildDiagnosticsCard(root)
-
-        root.addView(
-            ui.caption(getString(R.string.footer_note)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 16)
-        )
-
-        setContentView(scroll)
     }
 
     override fun onResume() {
@@ -110,93 +254,9 @@ class MainActivity : Activity() {
         refreshAll()
     }
 
-    private fun buildHeader(root: LinearLayout) {
-        root.addView(ui.textView(getString(R.string.app_name), 28f, ui.color(R.color.text_primary), true))
-        root.addView(
-            ui.body(getString(R.string.screen_subtitle)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 4)
-        )
-        deviceLine = ui.caption("")
-        root.addView(deviceLine, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-    }
-
-    private fun buildCoreCard(root: LinearLayout) {
-        val card = addCard(root, getString(R.string.core_card_title))
-
-        coreStatusView = ui.body("")
-        card.addView(coreStatusView, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        coreDetailView = ui.caption("")
-        card.addView(coreDetailView, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 6))
-
-        card.addView(
-            ui.caption(getString(R.string.core_guidance)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-
-        coreSettingsButton = ui.button(getString(R.string.open_core_settings))
-        coreSettingsButton.setOnClickListener { openCoreSettings() }
-        cloudMessagingButton = ui.button(getString(R.string.open_cloud_messaging), accent = false)
-        cloudMessagingButton.setOnClickListener { openCloudMessaging() }
-        card.addView(buttonRow(coreSettingsButton, cloudMessagingButton), ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 12))
-
-        val batteryButton = ui.button(getString(R.string.battery_settings), accent = false)
-        batteryButton.setOnClickListener { openBatterySettings() }
-        coreInfoButton = ui.button(getString(R.string.app_info), accent = false)
-        coreInfoButton.setOnClickListener { openCoreAppInfo() }
-        card.addView(buttonRow(batteryButton, coreInfoButton), ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8))
-    }
-
-    private fun buildRelayCard(root: LinearLayout) {
-        val card = addCard(root, getString(R.string.relay_title))
-        card.addView(
-            ui.body(getString(R.string.relay_hint)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-
-        val switchRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        switchRow.addView(
-            ui.label(getString(R.string.relay_enable)),
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        relaySwitch = Switch(this).apply {
-            contentDescription = getString(R.string.relay_enable)
-            setOnCheckedChangeListener(onRelayToggle)
-        }
-        switchRow.addView(relaySwitch)
-        card.addView(switchRow, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        relayInfo = ui.caption("").apply {
-            typeface = Typeface.MONOSPACE
-            setTextIsSelectable(true)
-        }
-        card.addView(relayInfo, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        val centerButton = ui.button(getString(R.string.notification_center), accent = false)
-        centerButton.setOnClickListener {
-            startActivity(Intent(this, NotificationCenterActivity::class.java))
-        }
-        card.addView(
-            centerButton,
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10)
-        )
-        val copyButton = ui.button(getString(R.string.relay_copy), accent = false)
-        copyButton.setOnClickListener { copyRelayToken() }
-        val copyFingerprintButton = ui.button(getString(R.string.relay_copy_fingerprint), accent = false)
-        copyFingerprintButton.setOnClickListener { copyRelayFingerprint() }
-        card.addView(
-            buttonRow(copyButton, copyFingerprintButton),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-        refreshRelay()
-    }
-
-    private val onRelayToggle = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-        relaySettings.enabled = isChecked
-        if (isChecked) {
+    private fun toggleRelay(enabled: Boolean) {
+        relaySettings.enabled = enabled
+        if (enabled) {
             if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) {
@@ -223,177 +283,18 @@ class MainActivity : Activity() {
         toast(getString(R.string.relay_fingerprint_copied))
     }
 
-    private fun refreshRelay() {
-        val enabled = relaySettings.enabled
-        if (relaySwitch.isChecked != enabled) {
-            relaySwitch.setOnCheckedChangeListener(null)
-            relaySwitch.isChecked = enabled
-            relaySwitch.setOnCheckedChangeListener(onRelayToggle)
-        }
-        relayInfo.text = getString(
-            R.string.relay_info,
-            RelaySettings.url(),
-            relaySettings.token(),
-            relaySettings.fingerprint()
-        )
-    }
-
-    private fun buildDelegatedCard(root: LinearLayout): LinearLayout {
-        val card = addCard(root, getString(R.string.delegated_title))
-        card.addView(
-            ui.body(getString(R.string.delegated_body)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-        val openButton = ui.button(getString(R.string.open_cloud_messaging), accent = false)
-        openButton.setOnClickListener { openCloudMessaging() }
-        card.addView(openButton, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-        return card
-    }
-
-    private fun buildTransportCard(root: LinearLayout): LinearLayout {
-        val card = addCard(root, getString(R.string.transport_card_title))
-
-        val switchRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        switchRow.addView(
-            ui.label(getString(R.string.transport_enabled)),
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        enabledSwitch = Switch(this).apply {
-            contentDescription = getString(R.string.transport_enabled)
-            setOnCheckedChangeListener(onTransportToggle)
-        }
-        switchRow.addView(enabledSwitch)
-        card.addView(switchRow, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        card.addView(
-            ui.caption(getString(R.string.transport_hint)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-
-        capabilitiesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        card.addView(capabilitiesContainer, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 12))
-        return card
-    }
-
-    private fun buildAllowlistCard(root: LinearLayout): LinearLayout {
-        val card = addCard(root, getString(R.string.allowlist_title))
-        card.addView(
-            ui.caption(getString(R.string.allowlist_hint)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-
-        val inputRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        allowlistInput = ui.field(R.string.allowlist_input_hint).apply {
-            inputType = InputType.TYPE_CLASS_TEXT
-        }
-        inputRow.addView(
-            allowlistInput,
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        val addButton = ui.button(getString(R.string.add))
-        addButton.setOnClickListener { addPackage() }
-        inputRow.addView(
-            addButton,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { leftMargin = ui.dp(10) }
-        )
-        card.addView(inputRow, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        allowlistContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        card.addView(allowlistContainer, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-        return card
-    }
-
-    private fun buildTestCard(root: LinearLayout): LinearLayout {
-        val card = addCard(root, getString(R.string.test_title))
-        card.addView(
-            ui.caption(getString(R.string.test_hint)),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-        )
-
-        targetInput = ui.field(R.string.test_target_hint, getString(R.string.test_default_package))
-        targetInput.inputType = InputType.TYPE_CLASS_TEXT
-        card.addView(targetInput, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        titleInput = ui.field(R.string.test_message_title_hint, getString(R.string.test_default_title))
-        card.addView(titleInput, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8))
-
-        bodyInput = ui.multilineField(R.string.test_message_body_hint, getString(R.string.test_default_body))
-        card.addView(bodyInput, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8))
-
-        val sendButton = ui.button(getString(R.string.send_test))
-        sendButton.setOnClickListener { sendTest() }
-        card.addView(sendButton, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 12))
-
-        resultView = ui.caption("")
-        card.addView(resultView, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-        return card
-    }
-
-    private fun buildDiagnosticsCard(root: LinearLayout) {
-        val card = addCard(root, getString(R.string.diagnostics_title))
-
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val refreshButton = ui.button(getString(R.string.refresh), accent = false)
-        refreshButton.setOnClickListener { refreshDiagnostics() }
-        actions.addView(refreshButton)
-        val copyButton = ui.button(getString(R.string.copy), accent = false)
-        copyButton.setOnClickListener { copyDiagnostics() }
-        actions.addView(
-            copyButton,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { leftMargin = ui.dp(10) }
-        )
-        card.addView(actions, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-
-        diagnosticsView = ui.caption("").apply {
-            typeface = Typeface.MONOSPACE
-            setTextIsSelectable(true)
-        }
-        card.addView(diagnosticsView, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
-    }
-
-    private fun addCard(root: LinearLayout, title: String): LinearLayout {
-        val card = ui.card()
-        card.addView(ui.cardTitle(title))
-        root.addView(card, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 14))
-        return card
-    }
-
-    private fun buttonRow(first: Button, second: Button): LinearLayout {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(
-            second,
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                leftMargin = ui.dp(10)
-            }
-        )
-        return row
-    }
-
     private fun canUseLocalBridge(): Boolean =
         checkSelfPermission(FcmBroadcastContract.PERMISSION_SEND) == PackageManager.PERMISSION_GRANTED
 
     private fun addPackage() {
-        val packageName = allowlistInput.text.toString().trim()
+        val packageName = allowlistInput.trim()
         if (!AndroidPackages.isValid(packageName)) {
             toast(getString(R.string.invalid_package))
             return
         }
         when (val change = transport.allowlistStore.add(packageName)) {
             AllowlistChange.Added -> {
-                allowlistInput.setText("")
+                allowlistInput = ""
                 toast(getString(R.string.package_added))
             }
             AllowlistChange.AlreadyPresent -> toast(getString(R.string.package_exists))
@@ -403,22 +304,21 @@ class MainActivity : Activity() {
     }
 
     private fun sendTest() {
-        val target = targetInput.text.toString().trim()
+        val target = testTarget.trim()
         if (!AndroidPackages.isValid(target)) {
-            showResult(getString(R.string.invalid_package), isError = true)
+            resultText = getString(R.string.invalid_package)
+            resultIsError = true
             return
         }
-
-        val title = titleInput.text.toString().ifBlank { getString(R.string.test_default_title) }
-        val body = bodyInput.text.toString().ifBlank { getString(R.string.test_default_body) }
+        val title = testTitle.ifBlank { getString(R.string.test_default_title) }
+        val body = testBody.ifBlank { getString(R.string.test_default_body) }
         val message = transport.createTestMessage(
             title = title,
             body = body,
             data = mapOf("source" to "hualo-control")
         )
         val outcome = transport.dispatch(target, message)
-
-        val text = when (outcome) {
+        resultText = when (outcome) {
             is DispatchOutcome.Delivered ->
                 getString(R.string.test_success, outcome.messageId.take(8), outcome.targetPackage)
             is DispatchOutcome.Dropped ->
@@ -428,63 +328,47 @@ class MainActivity : Activity() {
             is DispatchOutcome.Unsupported ->
                 getString(R.string.test_unsupported, outcome.transport.name, outcome.detail)
         }
-        showResult(text, isError = outcome !is DispatchOutcome.Delivered)
-    }
-
-    private fun showResult(text: String, isError: Boolean) {
-        resultView.text = text
-        resultView.setTextColor(ui.color(if (isError) R.color.danger else R.color.accent))
+        resultIsError = outcome !is DispatchOutcome.Delivered
     }
 
     private fun refreshAll() {
-        val device = probe.deviceSummary()
-        deviceLine.text = getString(
+        val deviceInfo = probe.deviceSummary()
+        device = getString(
             R.string.device_format,
-            device.manufacturer,
-            device.model,
-            device.androidRelease,
-            device.sdkInt,
-            device.emuiVersion ?: getString(R.string.unknown)
+            deviceInfo.manufacturer,
+            deviceInfo.model,
+            deviceInfo.androidRelease,
+            deviceInfo.sdkInt,
+            deviceInfo.emuiVersion ?: getString(R.string.unknown)
         )
-
         refreshCoreStatus()
-        refreshRelay()
-
-        val localBridge = canUseLocalBridge()
-        transportCard.visibility = if (localBridge) LinearLayout.VISIBLE else LinearLayout.GONE
-        allowlistCard.visibility = if (localBridge) LinearLayout.VISIBLE else LinearLayout.GONE
-        testCard.visibility = if (localBridge) LinearLayout.VISIBLE else LinearLayout.GONE
-        delegatedCard.visibility = if (localBridge) LinearLayout.GONE else LinearLayout.VISIBLE
-
+        relayEnabled = relaySettings.enabled
+        relayInfo = getString(
+            R.string.relay_info,
+            RelaySettings.url(),
+            relaySettings.token(),
+            relaySettings.fingerprint()
+        )
+        localBridge = canUseLocalBridge()
+        transportEnabled = transport.settings.enabled
         if (localBridge) {
-            val enabled = transport.settings.enabled
-            if (enabledSwitch.isChecked != enabled) {
-                enabledSwitch.setOnCheckedChangeListener(null)
-                enabledSwitch.isChecked = enabled
-                enabledSwitch.setOnCheckedChangeListener(onTransportToggle)
-            }
-            refreshCapabilities()
-            refreshAllowlist()
+            capabilities = probe.probe(extraCapabilities()).capabilities
+            allowlist = transport.allowlistStore.snapshot().sorted()
         }
-
         refreshDiagnostics()
     }
 
     private fun refreshCoreStatus() {
         val status = GmsCoreRuntime.status(this)
-        val installed = status.mode == GmsCoreMode.MICROG_PREBUILT
-        coreStatusView.text = if (installed) {
+        coreInstalled = status.mode == GmsCoreMode.MICROG_PREBUILT
+        coreStatus = if (coreInstalled) {
             getString(R.string.core_installed, status.versionName ?: "?", status.versionCode)
         } else {
             getString(R.string.core_missing)
         }
-        coreStatusView.setTextColor(ui.color(if (installed) R.color.accent else R.color.warning))
-        coreDetailView.text = getString(
-            if (installed) R.string.core_installed_detail else R.string.core_missing_detail
+        coreDetail = getString(
+            if (coreInstalled) R.string.core_installed_detail else R.string.core_missing_detail
         )
-        coreSettingsButton.isEnabled = installed
-        cloudMessagingButton.isEnabled = installed
-        coreInfoButton.isEnabled = installed
     }
 
     private fun extraCapabilities(): List<Capability> = listOf(
@@ -492,85 +376,8 @@ class MainActivity : Activity() {
         GmsCoreRuntime.status(this).toCapability()
     )
 
-    private fun refreshCapabilities() {
-        val capabilities = probe.probe(extraCapabilities()).capabilities
-        capabilitiesContainer.removeAllViews()
-        capabilities.forEachIndexed { index, capability ->
-            val row = capabilityRow(capability)
-            capabilitiesContainer.addView(
-                row,
-                if (index == 0) {
-                    ui.matchWrap()
-                } else {
-                    ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
-                }
-            )
-        }
-    }
-
-    private fun capabilityRow(capability: Capability): LinearLayout {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(
-            ui.label(capabilityLabel(capability.id)),
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        header.addView(
-            ui.caption(statusLabel(capability.status)).apply {
-                setTextColor(statusColor(capability.status))
-            }
-        )
-        row.addView(header)
-        row.addView(
-            ui.caption(capability.detail),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 2)
-        )
-        return row
-    }
-
-    private fun refreshAllowlist() {
-        allowlistContainer.removeAllViews()
-        val packages = transport.allowlistStore.snapshot().sorted()
-        if (packages.isEmpty()) {
-            allowlistContainer.addView(ui.caption(getString(R.string.allowlist_empty)))
-            return
-        }
-
-        packages.forEachIndexed { index, packageName ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            row.addView(
-                ui.label(packageName).apply { textSize = 13f },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            )
-            val removeButton = ui.button(getString(R.string.remove), accent = false).apply {
-                textSize = 12f
-                minHeight = ui.dp(36)
-                setPadding(ui.dp(12), 0, ui.dp(12), 0)
-            }
-            removeButton.setOnClickListener {
-                transport.allowlistStore.remove(packageName)
-                refreshAll()
-            }
-            row.addView(removeButton)
-            allowlistContainer.addView(
-                row,
-                if (index == 0) {
-                    ui.matchWrap()
-                } else {
-                    ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 6)
-                }
-            )
-        }
-    }
-
     private fun refreshDiagnostics() {
-        diagnosticsView.text = try {
+        diagnostics = try {
             Diagnostics.build(
                 context = this,
                 transport = transport,
@@ -587,15 +394,16 @@ class MainActivity : Activity() {
 
     private fun copyDiagnostics() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Hualo diagnostics", diagnosticsView.text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Hualo diagnostics", diagnostics))
         toast(getString(R.string.copied))
     }
 
     private fun openCoreSettings() {
-        val intent = Intent().setComponent(
-            ComponentName(GmsCoreRuntime.GMS_PACKAGE, GmsCoreRuntime.CLEANROOM_SETUP_ACTIVITY)
+        startSafely(
+            Intent().setComponent(
+                ComponentName(GmsCoreRuntime.GMS_PACKAGE, GmsCoreRuntime.CLEANROOM_SETUP_ACTIVITY)
+            )
         )
-        startSafely(intent)
     }
 
     private fun openCloudMessaging() {
@@ -647,25 +455,24 @@ class MainActivity : Activity() {
         }
     )
 
-    private fun statusColor(status: CapabilityStatus): Int = when (status) {
-        CapabilityStatus.SUPPORTED -> ui.color(R.color.accent)
-        CapabilityStatus.DEGRADED, CapabilityStatus.NOT_INSTALLED -> ui.color(R.color.warning)
-        else -> ui.color(R.color.danger)
+    @Composable
+    private fun statusColor(status: CapabilityStatus) = when (status) {
+        CapabilityStatus.SUPPORTED -> MaterialTheme.colorScheme.primary
+        CapabilityStatus.DEGRADED, CapabilityStatus.NOT_INSTALLED -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.error
     }
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_RELAY_NOTIFICATIONS) {
-            refreshAll()
-        }
+        if (requestCode == REQUEST_RELAY_NOTIFICATIONS) refreshAll()
     }
 
     private fun toast(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private companion object {
