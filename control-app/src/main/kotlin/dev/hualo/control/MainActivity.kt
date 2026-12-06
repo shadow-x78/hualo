@@ -175,13 +175,21 @@ class MainActivity : Activity() {
         }
         card.addView(relayInfo, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
 
+        val centerButton = ui.button(getString(R.string.notification_center), accent = false)
+        centerButton.setOnClickListener {
+            startActivity(Intent(this, NotificationCenterActivity::class.java))
+        }
+        card.addView(
+            centerButton,
+            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10)
+        )
         val copyButton = ui.button(getString(R.string.relay_copy), accent = false)
         copyButton.setOnClickListener { copyRelayToken() }
         val copyFingerprintButton = ui.button(getString(R.string.relay_copy_fingerprint), accent = false)
         copyFingerprintButton.setOnClickListener { copyRelayFingerprint() }
         card.addView(
             buttonRow(copyButton, copyFingerprintButton),
-            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10)
+            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 8)
         )
         refreshRelay()
     }

@@ -164,7 +164,9 @@ class RelayService : Service() {
 
             val root = MiniJson.parse(String(plaintext, StandardCharsets.UTF_8)) as? JsonValue.Obj
                 ?: return respond(client, 400, "invalid json")
-            postNotification(parseNotification(root))
+            val note = parseNotification(root)
+            RelayNotificationStore(this).record(note)
+            postNotification(note)
             respond(client, 200, "ok")
         } catch (_: SocketException) {
         } catch (_: SSLException) {

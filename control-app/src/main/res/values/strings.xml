@@ -31,6 +31,12 @@
     <string name="relay_service_channel">Hualo relay</string>
     <string name="relay_service_title">Hualo notification relay</string>
     <string name="relay_service_text">Listening for TLS-forwarded notifications</string>
+    <string name="notification_center">Open notification center</string>
+    <string name="notification_center_title">Relayed notifications</string>
+    <string name="notification_center_hint">These are notifications posted by the original apps on the GMS device. The original icon, title and text are preserved here.</string>
+    <string name="notification_center_empty">No relayed notifications yet.</string>
+    <string name="notification_center_clear">Clear history</string>
+    <string name="notification_center_remote">This app runs on the GMS device.</string>
 
     <string name="transport_card_title">Local bridge</string>
     <string name="transport_enabled">Enable local C2DM transport</string>

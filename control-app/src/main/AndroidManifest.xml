@@ -34,6 +34,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".NotificationCenterActivity"
+            android:exported="false" />
+
         <service
             android:name=".RelayService"
             android:exported="false"

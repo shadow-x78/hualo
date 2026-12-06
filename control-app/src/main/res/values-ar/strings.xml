@@ -31,6 +31,12 @@
     <string name="relay_service_channel">بوابة Hualo</string>
     <string name="relay_service_title">بوابة إشعارات Hualo</string>
     <string name="relay_service_text">بانتظار الإشعارات الممررة عبر TLS</string>
+    <string name="notification_center">فتح مركز الإشعارات</string>
+    <string name="notification_center_title">الإشعارات الممررة</string>
+    <string name="notification_center_hint">هذه إشعارات نشرتها التطبيقات الأصلية على جهاز GMS. الأيقونة والعنوان والنص الأصلي محفوظة هنا.</string>
+    <string name="notification_center_empty">لا توجد إشعارات ممررة بعد.</string>
+    <string name="notification_center_clear">مسح السجل</string>
+    <string name="notification_center_remote">هذا التطبيق يعمل على جهاز GMS.</string>
 
     <string name="transport_card_title">الجسر المحلي</string>
     <string name="transport_enabled">تفعيل نقل C2DM المحلي</string>
