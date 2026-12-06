@@ -75,9 +75,11 @@ Enter a package name and press **Open app**, or launch the app manually on the G
 
 ## Verification
 
-Tested with a connected Android device:
+Mechanics tested with a connected Android device:
 
 - The gateway served the HTML page and a 1080x2400 PNG snapshot.
 - A missing or wrong token returned HTTP 401.
 - The tap endpoint returned HTTP 204 after sending input through ADB.
 - The page token, snapshot and control paths work without root.
+
+A full target-app run needs a GMS phone or Play emulator with the app installed and signed in; that device was not attached to this workspace.
