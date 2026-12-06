@@ -126,6 +126,7 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 - `docs/notification-relay.md`: GMS-device notification relay, TLS pinning, setup and limits.
 - `docs/gms-gateway.md`: browser-based screen and input gateway for apps that require real GMS.
 - `docs/performance-emulator.md`: rootable-emulator startup, registration, FCM and TLS measurements.
+- `docs/push-paths.md`: how games and other apps receive notifications, and which transport they use.
 - `docs/architecture.md`: compatibility-layer architecture.
 - `docs/security.md`: trust, token and permission boundaries.
 - `docs/compatibility-matrix.md`
