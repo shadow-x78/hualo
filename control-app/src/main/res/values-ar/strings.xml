@@ -22,13 +22,15 @@
     <string name="relay_title">بوابة الإشعارات</string>
     <string name="relay_hint">شغّل التطبيقات التي تفحص توقيع Google على جهاز GMS ومرر إشعاراتها إلى هنا. لا حاجة لـRoot أو تعديل نظام هذا الهاتف.</string>
     <string name="relay_enable">تفعيل خادم البوابة</string>
-    <string name="relay_info">الخادم: %1$s\nالرمز: %2$s</string>
+    <string name="relay_info">الخادم: %1$s\nالرمز: %2$s\nبصمة TLS: %3$s</string>
     <string name="relay_copy">نسخ الرمز</string>
+    <string name="relay_copy_fingerprint">نسخ بصمة TLS</string>
     <string name="relay_copied">تم نسخ رمز البوابة.</string>
+    <string name="relay_fingerprint_copied">تم نسخ بصمة TLS.</string>
     <string name="relay_channel">الإشعارات الممررة</string>
     <string name="relay_service_channel">بوابة Hualo</string>
     <string name="relay_service_title">بوابة إشعارات Hualo</string>
-    <string name="relay_service_text">بانتظار الإشعارات الممررة</string>
+    <string name="relay_service_text">بانتظار الإشعارات الممررة عبر TLS</string>
 
     <string name="transport_card_title">الجسر المحلي</string>
     <string name="transport_enabled">تفعيل نقل C2DM المحلي</string>

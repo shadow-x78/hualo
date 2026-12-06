@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var config: RelayConfig
     private lateinit var urlField: EditText
     private lateinit var tokenField: EditText
+    private lateinit var fingerprintField: EditText
     private lateinit var allowedField: EditText
     private lateinit var statusView: TextView
 
@@ -48,6 +49,8 @@ class MainActivity : Activity() {
         root.addView(urlField, marginTop(20))
         tokenField = field("Relay token", config.token)
         root.addView(tokenField, marginTop(10))
+        fingerprintField = field("Server TLS SHA-256 pin", config.fingerprint)
+        root.addView(fingerprintField, marginTop(10))
 
         allowedField = field(
             "Allowed packages (comma separated)",
@@ -58,6 +61,7 @@ class MainActivity : Activity() {
         root.addView(button("Save") {
             config.url = urlField.text.toString()
             config.token = tokenField.text.toString()
+            config.fingerprint = fingerprintField.text.toString()
             config.allowedPackages = allowedField.text.toString()
                 .split(',')
                 .map { it.trim() }
@@ -71,6 +75,7 @@ class MainActivity : Activity() {
         root.addView(button("Send test notification") {
             config.url = urlField.text.toString()
             config.token = tokenField.text.toString()
+            config.fingerprint = fingerprintField.text.toString()
             config.allowedPackages = allowedField.text.toString()
                 .split(',')
                 .map { it.trim() }

@@ -6,6 +6,7 @@
 .gradle/
 .kotlin/
 build/
+__pycache__/
 
 # ── Local Tooling ──
 local.properties

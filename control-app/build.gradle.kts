@@ -19,6 +19,13 @@ android {
         buildConfig = true
     }
 
+    packaging {
+        resources {
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+            pickFirsts += "META-INF/LICENSE.md"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -41,6 +48,7 @@ dependencies {
     implementation(project(":core-contracts"))
     implementation(project(":gmscore-fcm"))
     implementation(project(":relay-protocol"))
+    implementation(project(":relay-tls"))
     implementation(project(":secure-prefs"))
     implementation(project(":transport-fcm"))
     implementation(project(":transport-hms"))

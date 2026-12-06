@@ -155,7 +155,7 @@ Evidence: `docs/evidence/signature-patch.png` and `docs/signature-patch.md`.
 ### Notification relay
 
 - Hualo Bridge started the relay foreground service with a token.
-- A token-authenticated POST to `http://127.0.0.1:8787/notify` returned `{"status":"ok"}` and Android recorded the notification on the `hualo_relay` channel.
+- Historical pre-TLS result: a token-authenticated POST to `http://127.0.0.1:8787/notify` returned `{"status":"ok"}` and Android recorded the notification on the `hualo_relay` channel. The current relay is TLS-only on port 8788.
 - The relay sender captured notifications and completed POSTs to the bridge; a loop through the bridge's own relay notification was found and excluded.
 - A full second-device run remains for a GMS phone/emulator.
 

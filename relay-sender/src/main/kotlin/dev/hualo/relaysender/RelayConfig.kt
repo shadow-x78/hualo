@@ -13,9 +13,15 @@ class RelayConfig(context: Context) {
     )
 
     var url: String
-        get() = preferences.getString(KEY_URL, "http://192.168.1.100:8787") ?: ""
+        get() = preferences.getString(KEY_URL, "https://192.168.1.100:8788") ?: ""
         set(value) {
             preferences.edit().putString(KEY_URL, value.trim()).apply()
+        }
+
+    var fingerprint: String
+        get() = preferences.getString(KEY_FINGERPRINT, "") ?: ""
+        set(value) {
+            preferences.edit().putString(KEY_FINGERPRINT, value.trim()).apply()
         }
 
     var token: String
@@ -45,12 +51,14 @@ class RelayConfig(context: Context) {
 
     fun isAllowed(packageName: String): Boolean = allowedPackages.contains(packageName)
 
-    fun isConfigured(): Boolean = url.isNotBlank() && token.isNotBlank() && allowedPackages.isNotEmpty()
+    fun isConfigured(): Boolean =
+        url.isNotBlank() && token.isNotBlank() && fingerprint.isNotBlank() && allowedPackages.isNotEmpty()
 
     private companion object {
         const val PREFERENCES_NAME = "hualo.relay.sender"
         const val KEY_URL = "url"
         const val KEY_TOKEN = "token"
+        const val KEY_FINGERPRINT = "tls_fingerprint"
         const val KEY_ALLOWED = "allowed_packages"
     }
 }

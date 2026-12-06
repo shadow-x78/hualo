@@ -21,6 +21,13 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+            pickFirsts += "META-INF/LICENSE.md"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -36,5 +43,6 @@ kotlin {
 dependencies {
     implementation(project(":core-contracts"))
     implementation(project(":relay-protocol"))
+    implementation(project(":relay-tls"))
     implementation(project(":secure-prefs"))
 }

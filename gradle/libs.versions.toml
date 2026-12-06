@@ -10,10 +10,12 @@ compileSdk = "34"
 minSdk = "29"
 targetSdk = "34"
 junit = "4.13.2"
+bouncycastle = "1.87"
 
 # ── Libraries ──
 [libraries]
 junit = { module = "junit:junit", version.ref = "junit" }
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 
 # ── Plugins ──
 [plugins]

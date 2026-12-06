@@ -19,7 +19,7 @@ Evidence:
 - `docs/evidence/cleanroom-fcm-delivered.png`
 - `docs/evidence/cleanroom-fcm-notification.png`
 
-Protocol tests: 20 offline tests and 5 gated live tests covering check-in, FIS, registration, MCS login and HTTP v1 send/receive.
+Protocol tests: 21 offline tests and 5 gated live tests covering check-in, FIS, registration, MCS login and HTTP v1 send/receive.
 
 ## Per-app signature patch
 
@@ -29,7 +29,7 @@ This is per-app, not universal. Re-signing a third-party app changes its certifi
 
 ## Notification relay for signature-checking apps
 
-For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses an HMAC-SHA256 and AES-GCM envelope, stores tokens with the Android Keystore, and forwards only packages the user adds to the sender allowlist. HTTP metadata remains visible on the LAN. See `docs/notification-relay.md`.
+For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses TLS 1.2/1.3 with a pinned self-signed certificate, an inner HMAC-SHA256 and AES-GCM envelope, Keystore-protected tokens and TLS keys, and a per-package sender allowlist. For apps that need their full interface, the GMS Gateway runs them on a real GMS device and mirrors screen and input to the Huawei browser. See `docs/notification-relay.md` and `docs/gms-gateway.md`.
 
 ## API level decision
 
@@ -39,7 +39,7 @@ For apps that must run with real Google Play Services, Hualo Bridge includes a l
 
 - Firebase Messaging 26 first tries the newer bound `com.google.android.gms.cloudmessaging.service.START` interface (`ICloudMessagingService`), then falls back to the legacy `com.google.android.c2dm.intent.REGISTER` service. The fallback path works end to end in the tested app; the native `ICloudMessagingService` binder is not implemented for clients that require it without fallback.
 - Battery/Doze hardening and a broader app/device matrix.
-- Apps that verify Google's Play Services signature or require Play Integrity cannot be supported by any user-space app. They need root/system spoofing or per-app patching; this is a cryptographic boundary, not a missing core feature. Cisco Jabber is the empirical example: with the Store stub installed it moves from "Play Store missing" to "signature is invalid".
+- Apps that verify Google's Play Services signature or require Play Integrity cannot be made to pass locally by any user-space app; that is a cryptographic boundary. The no-root paths are a per-app patch, or running the app on a real GMS device through the browser-based GMS Gateway in `docs/gms-gateway.md`. Cisco Jabber is the empirical local example: with the Store stub installed it moves from "Play Store missing" to "signature is invalid".
 
 ## Architecture
 
@@ -65,6 +65,7 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `store-stub` | Lightweight `com.android.vending` package so apps that only check for a Play Store stop refusing. |
 | `relay-sender` | Notification forwarder for a real GMS device/emulator; pairs with the Hualo Bridge relay. |
 | `relay-protocol` | HMAC-SHA256 and AES-GCM envelope shared by the relay sender and receiver. |
+| `relay-tls` | Self-signed TLS identity and pinned client/server contexts for the relay. |
 | `secure-prefs` | Android Keystore-backed encrypted preference storage. |
 | `security-probe-app` | Test-only forged-package probe for the legacy registration path. |
 | `fcm-test-app` | Real Firebase client used to verify the core on device. |
@@ -82,7 +83,7 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 
 ```
-./gradlew :cleanroom-fcm:test :relay-protocol:test
+./gradlew :cleanroom-fcm:test :relay-protocol:test :relay-tls:test
 ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :fcm-test-app:assembleDebug
 ./gradlew :control-app:assembleDebug
 tools/package-magisk-module.sh
@@ -106,13 +107,13 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `7d7218e9183b0dfbc23bed1ffe17ddb1e18f9a6fc0ceec6b31fd95b1282683a8` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `fe6418c992c729a06fcb473cc82f1e97e765293ec15c12e700e9676fbcc33bcc` |
-| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `5afd90ac3a0b8ed2e3fd85843fb367b12b150cf952e6699dfedde2562eb9e401` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `109d030b0777f19c6bea37df61032ee29b0e6286bcaec53475ba6c537657ce9e` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `883a70e6428db77e4c97c33769a150eb0a6c87209e3c1efd6b5c47d4d5724aeb` |
-| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `997aa8adedec3f357be51793497bc01208c8585dbc1fb78d4841244b63913032` |
-| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `0d574f04bc04cf18f54fc32d20ac44544020d54ab286949ce7afc28353499f04` |
+| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `589529fde3153aed4df070739b8b26f88f143a5eaba2fefb7cde74613b8ed8b0` |
+| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `04d177d6a9bf40689582f98b6e3481e21ace05b627f1ec1434028ed0b210c888` |
+| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `f3e6bb2f88c939b1a9fe627f67ba5cfb6e9142ccef23975c44fb9ce97a99db90` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `aa6b6d63a9e53da5a7b46632c75d73fee880545ac9c19b991b281a085bf09bc6` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `4e45b674296479cbbe956e3331ea5feaafadcfe22ee42865b18ecbb2d3d29fbb` |
+| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `080c7840594324f11266f0c76d678aa190d12cd79a1e4fbe9bcbe4e9ee949846` |
+| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `d788ad5c696f4824e97192619d37f75bdc710475c45094c434a061b1588b3dc3` |
 
 ## Legacy source-fork suite
 
@@ -122,7 +123,8 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 
 - `docs/cleanroom-fcm.md`: protocol, Android core, live results and remaining milestones.
 - `docs/signature-patch.md`: per-app no-root patch method, proof and caveats.
-- `docs/notification-relay.md`: GMS-device notification relay, setup and limits.
+- `docs/notification-relay.md`: GMS-device notification relay, TLS pinning, setup and limits.
+- `docs/gms-gateway.md`: browser-based screen and input gateway for apps that require real GMS.
 - `docs/architecture.md`: compatibility-layer architecture.
 - `docs/security.md`: trust, token and permission boundaries.
 - `docs/compatibility-matrix.md`

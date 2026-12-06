@@ -22,13 +22,15 @@
     <string name="relay_title">Notification relay</string>
     <string name="relay_hint">Run signature-checking apps on a GMS device and forward their notifications here. No root or system change is required on this phone.</string>
     <string name="relay_enable">Enable relay server</string>
-    <string name="relay_info">Server: %1$s\nToken: %2$s</string>
+    <string name="relay_info">Server: %1$s\nToken: %2$s\nTLS SHA-256: %3$s</string>
     <string name="relay_copy">Copy token</string>
+    <string name="relay_copy_fingerprint">Copy TLS pin</string>
     <string name="relay_copied">Relay token copied.</string>
+    <string name="relay_fingerprint_copied">Relay TLS fingerprint copied.</string>
     <string name="relay_channel">Relayed notifications</string>
     <string name="relay_service_channel">Hualo relay</string>
     <string name="relay_service_title">Hualo notification relay</string>
-    <string name="relay_service_text">Listening for forwarded notifications</string>
+    <string name="relay_service_text">Listening for TLS-forwarded notifications</string>
 
     <string name="transport_card_title">Local bridge</string>
     <string name="transport_enabled">Enable local C2DM transport</string>

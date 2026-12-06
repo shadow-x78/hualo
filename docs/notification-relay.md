@@ -8,7 +8,7 @@ Some applications refuse to run unless they can verify Google's Play Services si
 - a lightweight sender reads its notifications and forwards them to Hualo Bridge on the Huawei phone;
 - Hualo Bridge displays them as normal notifications.
 
-No root, no container, no system modification and no constant CPU load on the Huawei phone.
+No root, no container, no system modification and no constant CPU load on the Huawei phone. For apps that need full interactive use, `docs/gms-gateway.md` adds a remote screen and input gateway.
 
 ## Architecture
 
@@ -16,13 +16,17 @@ No root, no container, no system modification and no constant CPU load on the Hu
 GMS device / emulator
   app -> Android notification
        -> Hualo Relay Sender (NotificationListenerService)
-       -> HMAC-SHA256 + AES-GCM envelope over HTTP
-            -> Hualo Bridge on Huawei
-            -> notification
+       -> TLS 1.2/1.3, pinned self-signed server certificate
+            -> HMAC-SHA256 + AES-GCM envelope
+                 -> Hualo Bridge on Huawei
+                 -> notification
 ```
 
 ## Request envelope
 
+- The relay listens on TLS 1.2/1.3 only; cleartext traffic is disabled in both apps.
+- The sender pins the SHA-256 fingerprint of the server certificate. A wrong certificate aborts the handshake.
+- The certificate and EC private key are generated on the Huawei phone and stored with Android Keystore AES-GCM.
 - The shared relay token is never sent over the network.
 - Keys are derived from the token with HMAC-SHA256 labels.
 - The notification JSON is encrypted with AES-256-GCM.
@@ -30,7 +34,7 @@ GMS device / emulator
 - The receiver rejects requests older than five minutes, bad signatures, undecryptable bodies and replayed nonces.
 - Relay tokens are stored with Android Keystore AES-GCM on both apps.
 
-The HTTP headers, URL and request size are still visible on the local network. Use a trusted Wi-Fi network; do not expose port 8787 to the internet. Full TLS with certificate distribution is not implemented; the HMAC + AEAD envelope protects the notification payload and prevents spoofing/replay.
+The TLS layer protects the URL, headers, timing and payload metadata. The HMAC + AEAD envelope remains as a second layer and prevents replay or spoofing if the pinned endpoint is misconfigured. Do not expose port 8788 to the internet.
 
 ## Setup
 
@@ -38,26 +42,31 @@ The HTTP headers, URL and request size are still visible on the local network. U
 
 1. Install Hualo Bridge (`control-app-debug.apk`).
 2. Open Hualo Bridge and enable **Notification relay**.
-3. Note the server URL, for example `http://192.168.1.23:8787`.
-4. Copy the relay token.
+3. Note the server URL, for example `https://192.168.1.23:8788`.
+4. Copy the relay token and the TLS SHA-256 pin.
 5. Keep both devices on the same trusted Wi-Fi network.
 
 ### GMS device or emulator
 
 1. Install `relay-sender-debug.apk`.
 2. Open Hualo Relay Sender.
-3. Enter the Huawei server URL.
+3. Enter the Huawei server URL with `https://` and port `8788`.
 4. Enter the relay token.
-5. Enter the package allowlist, for example `com.microsoft.office.outlook, com.microsoft.teams`. The sender forwards nothing until a package is listed.
-6. Save, then grant notification access to Hualo Relay Sender.
-7. Use **Send test notification** to verify the link.
-8. Run the signature-checking apps on this device. Only allowlisted notifications are forwarded.
+5. Enter the TLS SHA-256 pin exactly as shown by Hualo Bridge, with or without colons.
+6. Enter the package allowlist, for example `com.microsoft.office.outlook, com.microsoft.teams`. The sender forwards nothing until a package is listed.
+7. Save, then grant notification access to Hualo Relay Sender.
+8. Use **Send test notification** to verify the link.
+9. Run the signature-checking apps on this device. Only allowlisted notifications are forwarded.
+
+If the TLS pin is wrong, the sender reports a handshake failure and nothing is posted.
 
 ## Security
 
 - The sender reads only notifications from the packages in its allowlist (plus the listener access granted by the user).
+- The receiver accepts TLS 1.2/1.3 connections only; cleartext HTTP is disabled.
+- The sender pins the server certificate's SHA-256 fingerprint and fails closed on mismatch.
 - The receiver authenticates and decrypts every request before posting.
-- Tokens are encrypted at rest with the Android Keystore.
+- Tokens and the TLS private key are encrypted at rest with the Android Keystore.
 - The sender and receiver skip their own packages to avoid feedback loops.
 - No FCM tokens or Google credentials are stored by the relay.
 - Restrict the phone and sender to a trusted network or VPN.
@@ -65,15 +74,17 @@ The HTTP headers, URL and request size are still visible on the local network. U
 ## Verified during development
 
 - HMAC + AES-GCM envelope tested with unit tests for roundtrip, tamper, expiry and wrong-token rejection.
-- On the PPA-LX2, the sender captured a shell notification, sent it over the encrypted envelope, and Hualo Bridge decrypted and posted the relayed notification.
+- TLS server and pinned client tested on the JVM, including wrong-pin rejection.
+- On the PPA-LX2, the TLS relay served TLS 1.3 with the expected SHA-256 pin; the sender posted a notification through it, and Hualo Bridge displayed the decrypted notification.
 - Legacy plaintext relay-token values migrated into Keystore ciphertext on both apps.
 - The forged-package legacy registration test resolved the caller package `dev.hualo.securityprobe`, not the claimed `dev.hualo.fcmtest`.
 
-A full external run with a real signature-checking app requires a second GMS device or emulator and the user's app account.
+A full external run with a real signature-checking app requires a second GMS device or emulator and the user's app account. Use `docs/gms-gateway.md` when the app needs its full interface, not only notifications.
 
 ## Limits
 
 - This is a notification relay, not an on-device GMS signature bypass.
 - The app itself does not run on the Huawei phone; its notifications are mirrored there.
 - Play Integrity/SafetyNet-protected actions still happen on the GMS device if the app supports them.
-- HTTP metadata is visible on the LAN even though the payload is encrypted.
+- TLS protects the transport, but the Huawei phone and GMS device must still trust each other's network path.
+- For interactive apps, use `docs/gms-gateway.md`; the relay alone only mirrors notifications.

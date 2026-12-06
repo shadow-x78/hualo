@@ -177,7 +177,13 @@ class MainActivity : Activity() {
 
         val copyButton = ui.button(getString(R.string.relay_copy), accent = false)
         copyButton.setOnClickListener { copyRelayToken() }
-        card.addView(copyButton, ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10))
+        val copyFingerprintButton = ui.button(getString(R.string.relay_copy_fingerprint), accent = false)
+        copyFingerprintButton.setOnClickListener { copyRelayFingerprint() }
+        card.addView(
+            buttonRow(copyButton, copyFingerprintButton),
+            ui.withTopMargin(LinearLayout.LayoutParams.WRAP_CONTENT, 10)
+        )
+        refreshRelay()
     }
 
     private val onRelayToggle = CompoundButton.OnCheckedChangeListener { _, isChecked ->
@@ -199,6 +205,29 @@ class MainActivity : Activity() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("Hualo relay token", relaySettings.token()))
         toast(getString(R.string.relay_copied))
+    }
+
+    private fun copyRelayFingerprint() {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText("Hualo relay TLS fingerprint", relaySettings.fingerprint())
+        )
+        toast(getString(R.string.relay_fingerprint_copied))
+    }
+
+    private fun refreshRelay() {
+        val enabled = relaySettings.enabled
+        if (relaySwitch.isChecked != enabled) {
+            relaySwitch.setOnCheckedChangeListener(null)
+            relaySwitch.isChecked = enabled
+            relaySwitch.setOnCheckedChangeListener(onRelayToggle)
+        }
+        relayInfo.text = getString(
+            R.string.relay_info,
+            RelaySettings.url(),
+            relaySettings.token(),
+            relaySettings.fingerprint()
+        )
     }
 
     private fun buildDelegatedCard(root: LinearLayout): LinearLayout {
@@ -411,6 +440,7 @@ class MainActivity : Activity() {
         )
 
         refreshCoreStatus()
+        refreshRelay()
 
         val localBridge = canUseLocalBridge()
         transportCard.visibility = if (localBridge) LinearLayout.VISIBLE else LinearLayout.GONE

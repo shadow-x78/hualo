@@ -8,13 +8,15 @@ import java.security.SecureRandom
 import java.util.Locale
 
 class RelaySettings(context: Context) {
-    private val preferences = context.applicationContext
+    private val appContext = context.applicationContext
+    private val preferences = appContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
     private val secrets = SecretPrefs(
-        context.applicationContext,
+        appContext,
         "hualo.relay.secrets",
         "hualo.relay.token.v1"
     )
+    private val tlsStore by lazy { RelayTlsStore(appContext) }
 
     var enabled: Boolean
         get() = preferences.getBoolean(KEY_ENABLED, false)
@@ -23,6 +25,8 @@ class RelaySettings(context: Context) {
         }
 
     val port: Int = PORT
+
+    fun fingerprint(): String = tlsStore.identity().fingerprint
 
     @Synchronized
     fun token(): String {
@@ -43,7 +47,7 @@ class RelaySettings(context: Context) {
     }
 
     companion object {
-        const val PORT = 8787
+        const val PORT = 8788
         private const val PREFERENCES_NAME = "hualo.relay"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_TOKEN = "token"
@@ -59,6 +63,6 @@ class RelaySettings(context: Context) {
             }
         }
 
-        fun url(): String = "http://${localIpv4() ?: "device-ip"}:$PORT"
+        fun url(): String = "https://${localIpv4() ?: "device-ip"}:$PORT"
     }
 }

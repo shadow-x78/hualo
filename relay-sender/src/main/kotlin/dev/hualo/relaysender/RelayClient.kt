@@ -2,8 +2,9 @@ package dev.hualo.relaysender
 
 import dev.hualo.contracts.diagnostics.MiniJson
 import dev.hualo.relay.RelayCrypto
-import java.net.HttpURLConnection
+import dev.hualo.relay.tls.RelayTlsClient
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.Executors
 
@@ -28,6 +29,9 @@ object RelayClient {
                     config.url.trimEnd('/') + "/notify"
                 }
                 val target = URL(endpoint)
+                if (!target.protocol.equals("https", ignoreCase = true)) {
+                    throw IllegalArgumentException("TLS relay URL required")
+                }
                 val plaintext = MiniJson.write(
                     MiniJson.obj(
                         "package" to packageName,
@@ -40,8 +44,10 @@ object RelayClient {
                 val envelope = RelayCrypto.create(config.token, plaintext)
                 val payload = envelope.body.toByteArray(StandardCharsets.UTF_8)
 
-                val connection = target.openConnection() as HttpURLConnection
+                val connection = target.openConnection() as HttpsURLConnection
                 try {
+                    connection.sslSocketFactory = RelayTlsClient.socketFactory(config.fingerprint)
+                    connection.hostnameVerifier = RelayTlsClient.pinnedHostnameVerifier
                     connection.requestMethod = "POST"
                     connection.doOutput = true
                     connection.setFixedLengthStreamingMode(payload.size)

@@ -38,7 +38,7 @@ Implemented in `cleanroom-fcm` (pure Kotlin, no Android dependency):
   - pluggable `McsTransport`, including an `SSLSocket` transport for `mtalk.google.com:5228`;
   - no Android APIs, so it is unit-testable on the JVM.
 
-Tests: 21 offline tests pass, including a local HTTP contract server that validates check-in and registration requests end to end without Google or microG. Four additional live tests are gated by environment variables.
+Tests: 21 offline tests pass, including a local HTTP contract server that validates check-in and registration requests end to end without Google or microG. Five additional live tests are gated by environment variables.
 
 ## Live verification (2026-12-05)
 

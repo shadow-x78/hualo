@@ -24,6 +24,7 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLSocket
 
 class RelayService : Service() {
     private var running = false
@@ -75,7 +76,9 @@ class RelayService : Service() {
 
     private fun serve() {
         try {
-            val socket = ServerSocket(RelaySettings.PORT)
+            val identity = RelayTlsStore(this).identity()
+            val socket = identity.serverContext().serverSocketFactory
+                .createServerSocket(RelaySettings.PORT)
             server = socket
             while (running) {
                 val client = try {
@@ -100,6 +103,9 @@ class RelayService : Service() {
     private fun handle(client: Socket) {
         try {
             client.soTimeout = 10_000
+            if (client is SSLSocket) {
+                client.startHandshake()
+            }
             val input = BufferedInputStream(client.getInputStream())
             val requestLine = readLine(input) ?: return respond(client, 400, "bad request")
             val parts = requestLine.split(' ')
