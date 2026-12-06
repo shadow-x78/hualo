@@ -31,6 +31,10 @@ This is per-app, not universal. Re-signing a third-party app changes its certifi
 
 For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. See `docs/notification-relay.md`.
 
+## API level decision
+
+`cleanroom-core` and `store-stub` target API 29 for the PPA-LX2 and its EMUI compatibility semantics. The `ExpiredTargetSdkVersion` lint rule is disabled in those two modules. They are not distributed through the Play Store; raising `targetSdk` would change foreground-service, notification and package behavior and is a separate compatibility project.
+
 ## Remaining work
 
 - Firebase Messaging 26 first tries the newer bound `com.google.android.gms.cloudmessaging.service.START` interface (`ICloudMessagingService`), then falls back to the legacy `com.google.android.c2dm.intent.REGISTER` service. The fallback path works end to end in the tested app; the native `ICloudMessagingService` binder is not implemented for clients that require it without fallback.
