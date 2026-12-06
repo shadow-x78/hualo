@@ -4,12 +4,14 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
 object RelayTlsClient {
+    private val factories = ConcurrentHashMap<String, SSLSocketFactory>()
     val pinnedHostnameVerifier: HostnameVerifier = HostnameVerifier { _, _ -> true }
 
     fun socketFactory(fingerprint: String): SSLSocketFactory {
@@ -17,6 +19,10 @@ object RelayTlsClient {
         require(expected.length == 64 && expected.all { it in '0'..'9' || it in 'a'..'f' }) {
             "invalid TLS fingerprint"
         }
+        return factories.computeIfAbsent(expected, ::build)
+    }
+
+    private fun build(expected: String): SSLSocketFactory {
         val trustManager = object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {
                 throw CertificateException("client certificates are not accepted")

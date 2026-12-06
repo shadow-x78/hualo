@@ -19,11 +19,13 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketException
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
 
 class RelayService : Service() {
@@ -163,6 +165,8 @@ class RelayService : Service() {
             val sourceId = (root.fields["id"] as? JsonValue.Str)?.value ?: title
             postNotification(title, text, packageName, sourceId)
             respond(client, 200, "ok")
+        } catch (_: SocketException) {
+        } catch (_: SSLException) {
         } catch (error: Exception) {
             Log.w(TAG, "Relay request failed", error)
             try {

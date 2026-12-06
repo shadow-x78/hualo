@@ -108,12 +108,12 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 | Artifact | SHA-256 |
 | --- | --- |
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `589529fde3153aed4df070739b8b26f88f143a5eaba2fefb7cde74613b8ed8b0` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `04d177d6a9bf40689582f98b6e3481e21ace05b627f1ec1434028ed0b210c888` |
+| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `f21f9b3bccfe7cf3c74b5b45e4c212c86453882d5c2f95a0e0ceaaa1088add19` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `f3e6bb2f88c939b1a9fe627f67ba5cfb6e9142ccef23975c44fb9ce97a99db90` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `aa6b6d63a9e53da5a7b46632c75d73fee880545ac9c19b991b281a085bf09bc6` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `4e45b674296479cbbe956e3331ea5feaafadcfe22ee42865b18ecbb2d3d29fbb` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `e64efcdb1a55119d18297eec120563c5f34cf4e68d60995441947f6bd54c6b5e` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `bcb475980d90f83d2f6840efbe4cf9c55516cd80c171f1398a6c9dbcd2b32026` |
 | `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `080c7840594324f11266f0c76d678aa190d12cd79a1e4fbe9bcbe4e9ee949846` |
-| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `d788ad5c696f4824e97192619d37f75bdc710475c45094c434a061b1588b3dc3` |
+| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `6d251e2a1d4a7bc738cbcaab61e1429e53ddf48bd449f5c074d1c4602aad7da0` |
 
 ## Legacy source-fork suite
 
@@ -125,6 +125,7 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 - `docs/signature-patch.md`: per-app no-root patch method, proof and caveats.
 - `docs/notification-relay.md`: GMS-device notification relay, TLS pinning, setup and limits.
 - `docs/gms-gateway.md`: browser-based screen and input gateway for apps that require real GMS.
+- `docs/performance-emulator.md`: rootable-emulator startup, registration, FCM and TLS measurements.
 - `docs/architecture.md`: compatibility-layer architecture.
 - `docs/security.md`: trust, token and permission boundaries.
 - `docs/compatibility-matrix.md`
