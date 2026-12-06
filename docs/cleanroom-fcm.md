@@ -82,9 +82,9 @@ A lightweight `store-stub` module provides the `com.android.vending` package for
 
 The Android side runs as a normal user app: no root and no system modification. The package must be launched once (or installed as a system app) so it is not in Android's stopped state. The optional Magisk module only changes how it is installed.
 
-Apps that verify the Google Play Services signing certificate cannot be satisfied by a user-space app. That requires root/system spoofing or per-app patching and is outside the no-root product.
+Apps that verify the Google Play Services signing certificate cannot be satisfied locally by a user-space app. The no-root paths are a per-app patch or running the app on a real GMS device through `docs/gms-gateway.md`.
 
-Live tests are opt-in and make real network requests. They are skipped in the normal test run. Real credentials live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the `fcm-test-app/google-services.json` file in the tree is an ignored, non-secret placeholder.
+Live tests are opt-in and make real network requests. They are skipped in the normal test run. Real credentials live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the `fcm-test-app/google-services.json` file in the tree is an ignored, non-secret placeholder. Host check-in and MCS login tests pass. Google currently rejects the host JVM `register3` call with HTTP 401; the on-device core registration path is the authoritative check and has been verified. `LiveSendOnlyTest` can be run with `HUALO_TARGET_TOKEN`.
 
 ## Protocol provenance
 
