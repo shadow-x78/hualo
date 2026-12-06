@@ -29,7 +29,7 @@ This is per-app, not universal. Re-signing a third-party app changes its certifi
 
 ## Notification relay for signature-checking apps
 
-For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. See `docs/notification-relay.md`.
+For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses an HMAC-SHA256 and AES-GCM envelope, stores tokens with the Android Keystore, and forwards only packages the user adds to the sender allowlist. HTTP metadata remains visible on the LAN. See `docs/notification-relay.md`.
 
 ## API level decision
 
@@ -64,6 +64,9 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `cleanroom-core` | Android `com.google.android.gms` core with token service, MCS and delivery. |
 | `store-stub` | Lightweight `com.android.vending` package so apps that only check for a Play Store stop refusing. |
 | `relay-sender` | Notification forwarder for a real GMS device/emulator; pairs with the Hualo Bridge relay. |
+| `relay-protocol` | HMAC-SHA256 and AES-GCM envelope shared by the relay sender and receiver. |
+| `secure-prefs` | Android Keystore-backed encrypted preference storage. |
+| `security-probe-app` | Test-only forged-package probe for the legacy registration path. |
 | `fcm-test-app` | Real Firebase client used to verify the core on device. |
 | `core-contracts` | Pure Kotlin payload, token, delivery and retry logic. |
 | `gmscore-fcm` | Detects the installed core and reports the FCM capability. |
@@ -79,7 +82,7 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 
 ```
-./gradlew :cleanroom-fcm:test
+./gradlew :cleanroom-fcm:test :relay-protocol:test
 ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :fcm-test-app:assembleDebug
 ./gradlew :control-app:assembleDebug
 tools/package-magisk-module.sh
@@ -103,12 +106,13 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `1e1ca3f8bfadd2e5e0cd3874e54a1e1ef24398d3bff8dfde237f482f11f34cfc` |
-| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `e1609b521f4b8f79b3abf6caa480664fb7a90b242bdbab4bd5fb77abf97341e0` |
+| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `7d7218e9183b0dfbc23bed1ffe17ddb1e18f9a6fc0ceec6b31fd95b1282683a8` |
+| `fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk` | `fe6418c992c729a06fcb473cc82f1e97e765293ec15c12e700e9676fbcc33bcc` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `5afd90ac3a0b8ed2e3fd85843fb367b12b150cf952e6699dfedde2562eb9e401` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `d501a14d2940edc8daa27722339c029a8cd06bc0f1da95dc5b9747290a248d68` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `e714ecadf3c8c0f1c28d53ac83cbe2dfbb42c7a8e0f28298534c06cd0e7d67dc` |
-| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `d43d5155ae6d419a03cae9784740e9492a1f3153b22f1d98464998fe68c5fe95` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `109d030b0777f19c6bea37df61032ee29b0e6286bcaec53475ba6c537657ce9e` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `883a70e6428db77e4c97c33769a150eb0a6c87209e3c1efd6b5c47d4d5724aeb` |
+| `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `997aa8adedec3f357be51793497bc01208c8585dbc1fb78d4841244b63913032` |
+| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `0d574f04bc04cf18f54fc32d20ac44544020d54ab286949ce7afc28353499f04` |
 
 ## Legacy source-fork suite
 
