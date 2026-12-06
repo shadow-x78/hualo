@@ -47,6 +47,7 @@ class LegacyRegisterService : Service() {
             val extras = data.getBundle("data") ?: data
             val uid = callingUid
             val packageName = resolvePackage(service, data, extras, message.obj, uid) ?: return
+            Log.d(TAG, "resolved legacy package $packageName")
             val delete = extras.getString("delete") == "1" ||
                 service.boundAction == ACTION_UNREGISTER
             val replyTo = message.replyTo ?: return
