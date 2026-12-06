@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.fcmtest"
+    namespace = "com.hualo.fcmtest"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.hualo.fcmtest"
+        applicationId = "com.hualo.fcmtest"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

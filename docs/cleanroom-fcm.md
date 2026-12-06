@@ -62,7 +62,7 @@ The token and service-account credentials were not written to disk or logs. This
 - C2DM delivery to the requesting app;
 - a setup launcher, boot receiver and foreground service.
 
-`fcm-test-app` is a real Firebase client (`dev.hualo.fcmtest`, Firebase Messaging 26.0.2) configured with a real Firebase project. The 24 path was also tested; 26 falls back to the legacy registration service when the new binder is unavailable. On the PPA-LX2:
+`fcm-test-app` is a real Firebase client (`com.hualo.fcmtest`, Firebase Messaging 26.0.2) configured with a real Firebase project. The 24 path was also tested; 26 falls back to the legacy registration service when the new binder is unavailable. On the PPA-LX2:
 
 1. The app requested a token through the legacy GMS registration service.
 2. Hualo Core performed check-in, used the app-provided Firebase Installation token, called `register3`, and returned a real 142-character FCM token.

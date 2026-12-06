@@ -6,7 +6,7 @@ Firebase Messaging 26 depends on `com.google.android.gms:play-services-cloud-mes
 
 - Intent action: `com.google.android.c2dm.intent.REGISTER`
 - Package: `com.google.android.gms`
-- Service: `dev.hualo.cleanroom.core.LegacyRegisterService` (exported)
+- Service: `com.hualo.cleanroom.core.LegacyRegisterService` (exported)
 - Binder descriptor returned by the service: `android.os.IMessenger`
 - Client also accepts `com.google.android.gms.iid.IMessengerCompat`
 
@@ -48,16 +48,16 @@ Device: `hualo-root` emulator, Android 11 (API 30), core installed as `com.googl
 
 `security-probe-app` gained buttons for the four transactions and a forged `pkg` claim:
 
-- `what=1`: reply `token=false error=INVALID_SENDER` for a deliberately invalid sender id; log line `resolved messenger package dev.hualo.securityprobe` while the claim was `dev.hualo.fcmtest`.
+- `what=1`: reply `token=false error=INVALID_SENDER` for a deliberately invalid sender id; log line `resolved messenger package com.hualo.securityprobe` while the claim was `com.hualo.fcmtest`.
 - `what=3`: reply `ack=true` (`docs/evidence/cloud-messaging-binder-ack.png`).
 - `what=4`: reply `ack=true`.
 - `what=5`: reply with an empty data bundle (`error=null`, `unsupported=false`).
 
 `fcm-test-app` (Firebase Messaging 26.0.2), data cleared first:
 
-- token acquired through the binder: log `resolved messenger package dev.hualo.fcmtest`, 142-character token;
+- token acquired through the binder: log `resolved messenger package com.hualo.fcmtest`, 142-character token;
 - live HTTP v1 data message accepted by Google (`projects/hualo-98333/messages/0:1796578258899371%1bf6fc52f9fd7ecd`);
-- MCS delivered it to the app: log `HualoCoreDelivery: Delivered 4F1D63E8 to dev.hualo.fcmtest`;
+- MCS delivered it to the app: log `HualoCoreDelivery: Delivered 4F1D63E8 to com.hualo.fcmtest`;
 - the app posted its own notification and shows the payload (`docs/evidence/cloud-messaging-binder-delivery.png`).
 
 ## Limits

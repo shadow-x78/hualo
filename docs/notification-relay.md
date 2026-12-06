@@ -88,7 +88,7 @@ The relay sender also runs a low-importance foreground service. This keeps the n
 - TLS server and pinned client tested on the JVM, including wrong-pin rejection.
 - On the PPA-LX2, the TLS relay served TLS 1.3 with the expected SHA-256 pin; the sender posted a notification through it, and Hualo Bridge displayed the decrypted notification.
 - Legacy plaintext relay-token values migrated into Keystore ciphertext on both apps.
-- The forged-package registration test resolved the caller package `dev.hualo.securityprobe`, not the claimed `dev.hualo.fcmtest`, on both the legacy and the Messenger binder paths.
+- The forged-package registration test resolved the caller package `com.hualo.securityprobe`, not the claimed `com.hualo.fcmtest`, on both the legacy and the Messenger binder paths.
 
 A full external run with a real signature-checking app requires a second GMS device or emulator and the user's app account. Use `docs/gms-gateway.md` when the app needs its full interface, not only notifications.
 

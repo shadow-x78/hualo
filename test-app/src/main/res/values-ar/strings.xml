@@ -21,7 +21,7 @@
     <string name="control_not_installed">تطبيق Hualo Bridge غير مثبت.</string>
 
     <string name="instructions_title">طريقة الاختبار</string>
-    <string name="instructions_body">١. افتح Hualo Bridge وأضف dev.hualo.test إلى القائمة المسموحة.\n٢. فعّل نقل إشعارات FCM.\n٣. أرسل رسالة اختبار من تطبيق التحكم.\n\nيعالج المستقبل نية C2DM محلياً. تسجيل شبكة FCM غير منفذ في هذه النسخة التجريبية.</string>
+    <string name="instructions_body">١. افتح Hualo Bridge وأضف com.hualo.test إلى القائمة المسموحة.\n٢. فعّل نقل إشعارات FCM.\n٣. أرسل رسالة اختبار من تطبيق التحكم.\n\nيعالج المستقبل نية C2DM محلياً. تسجيل شبكة FCM غير منفذ في هذه النسخة التجريبية.</string>
 
     <string name="channel_default">رسائل اختبار Hualo</string>
     <string name="channel_service">خدمة اختبار Hualo</string>

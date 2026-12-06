@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.transport.hms"
+    namespace = "com.hualo.transport.hms"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

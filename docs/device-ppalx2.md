@@ -5,12 +5,12 @@
 ```
 ./gradlew :cleanroom-core:assembleDebug :fcm-test-app:assembleDebug
 adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
-adb shell am start -n com.google.android.gms/dev.hualo.cleanroom.core.CoreSetupActivity
+adb shell am start -n com.google.android.gms/com.hualo.cleanroom.core.CoreSetupActivity
 adb install -r fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk
 tools/tune-device.sh
 ```
 
-Then launch `dev.hualo.fcmtest` and request a token. Hualo Core registers the token, connects MCS and delivers messages. The sections below describe the earlier source-fork suite and remain as history.
+Then launch `com.hualo.fcmtest` and request a token. Hualo Core registers the token, connects MCS and delivers messages. The sections below describe the current clean-room installation.
 
 ## Evidence collected during planning
 
@@ -35,11 +35,9 @@ Root is not required for the verified installation:
 
 1. Hualo Core (`com.google.android.gms`)
 2. Hualo Store (`com.android.vending`)
-3. Hualo Bridge (`dev.hualo.core`)
+3. Hualo Bridge (`com.hualo.core`)
 
-Core and Store are built from the pinned source and signed by Hualo. The Bridge is signed with the same key, so it holds the C2DM send permission and the local bridge works.
-
-A rooted device can instead flash the Magisk module, which installs the same three APKs as system apps. The module was not flashed on this device because Magisk is absent.
+Core and Store are Hualo builds signed with the same key as the Bridge, so the C2DM send permission and the local bridge work.
 
 ## Critical ordering and permission rules
 
@@ -52,9 +50,9 @@ A rooted device can instead flash the Magisk module, which installs the same thr
 ## Install without root
 
 ```
-tools/build-hualo-core.sh
-adb install -r build/hualo-core/hualo-core.apk
-adb install -r build/hualo-store/hualo-store.apk
+./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :control-app:assembleDebug
+adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
+adb install -r store-stub/build/outputs/apk/debug/store-stub-debug.apk
 adb install -r control-app/build/outputs/apk/debug/control-app-debug.apk
 tools/tune-device.sh
 ```
@@ -72,25 +70,10 @@ The final verified run listed Brave, Call of Duty, EnhanceFox, Hualo Core, Moodl
 ## Verify the local bridge
 
 1. Install `test-app-debug.apk`.
-2. Allowlist `dev.hualo.test` in Hualo Bridge.
+2. Allowlist `com.hualo.test` in Hualo Bridge.
 3. Enable the local C2DM transport (it is available because Hualo Bridge shares the core key).
 4. Send the test message.
 5. Open Hualo Test Receiver and confirm the payload and notification.
-
-## Magisk module
-
-```
-tools/package-magisk-module.sh
-```
-
-Flash `build/hualo_gms_bridge-v0.1.0-poc.zip` and reboot. The module installs:
-
-- `system/app/HualoCore/HualoCore.apk`
-- `system/app/HualoStore/HualoStore.apk`
-- `system/app/HualoBridge/HualoBridge.apk`
-- Apache license and upstream notice
-
-`service.sh` adds all three to the Doze allowlist, sets `RUN_IN_BACKGROUND` and sends a reconnect broadcast.
 
 ## EMUI specifics
 
@@ -102,16 +85,9 @@ Flash `build/hualo_gms_bridge-v0.1.0-poc.zip` and reboot. The module installs:
 
 ## Rollback
 
-Without Magisk:
-
-1. Uninstall Hualo Bridge.
+1. Uninstall Hualo Bridge (`com.hualo.core`).
 2. Uninstall Hualo Store and Hualo Core.
 3. Remove the Doze allowlist entries if desired.
-
-With Magisk:
-
-1. Remove the module in Magisk and reboot, or delete `/data/adb/modules/hualo_gms_bridge` in Magisk safe mode or recovery.
-2. Do not wipe data unless the Magisk installation itself requires it.
 
 ## Verified run 2026-12-05
 

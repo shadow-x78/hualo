@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.storestub"
+    namespace = "com.hualo.storestub"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

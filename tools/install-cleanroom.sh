@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   :control-app:assembleDebug
 
 adb install -r "$ROOT/cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk"
-adb shell am start -n com.google.android.gms/dev.hualo.cleanroom.core.CoreSetupActivity
+adb shell am start -n com.google.android.gms/com.hualo.cleanroom.core.CoreSetupActivity
 adb install -r "$ROOT/store-stub/build/outputs/apk/debug/store-stub-debug.apk" || true
 adb install -r "$ROOT/fcm-test-app/build/outputs/apk/debug/fcm-test-app-debug.apk" || true
 adb install -r "$ROOT/control-app/build/outputs/apk/debug/control-app-debug.apk" || true

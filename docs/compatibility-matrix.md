@@ -90,5 +90,5 @@ The core reported `Unregistered apps: None` and a connected Cloud Messaging sess
 
 1. Observe a real notification from a third-party backend event.
 2. Verify reboot persistence on this device.
-3. Flash and verify the Magisk module on a rooted device.
+3. Verify the clean-room install after a reboot on a second device.
 4. Record signature-enforcing apps as unsupported in a per-app matrix.

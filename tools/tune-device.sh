@@ -3,7 +3,7 @@ set -euo pipefail
 
 CORE=com.google.android.gms
 STORE=com.android.vending
-COMPANION=dev.hualo.core
+COMPANION=com.hualo.core
 
 adb shell dumpsys deviceidle whitelist "+$CORE"
 adb shell dumpsys deviceidle whitelist "+$STORE"

@@ -36,7 +36,7 @@ Warm launches return to the existing activity and were not counted.
 
 ## Registration and delivery
 
-- First token after `pm clear dev.hualo.fcmtest`: 4.17 s, 4.34 s, 4.59 s; median 4.34 s. This includes app startup, FIS and `register3`.
+- First token after `pm clear com.hualo.fcmtest`: 4.17 s, 4.34 s, 4.59 s; median 4.34 s. This includes app startup, FIS and `register3`.
 - Token length: 142 characters.
 - FCM HTTP v1 send: 338-430 ms.
 - End-to-end send to `onMessageReceived`: 358-454 ms; median 406 ms.

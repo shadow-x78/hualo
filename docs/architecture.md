@@ -17,11 +17,11 @@ FCM backend
   -> notification
 ```
 
-Hualo Core is compiled from the pinned Apache-2.0 microG GmsCore source with a branding and version patch. It is not the prebuilt microG APK. Keeping the package name `com.google.android.gms` is required because Firebase clients bind to it.
+Hualo Core is the clean-room implementation in this repository. Keeping the package name `com.google.android.gms` is required because Firebase clients bind to it.
 
-Hualo Store (`com.android.vending`) is built from the same source and signed with the same key. It satisfies applications that check for a Play Store package.
+Hualo Store (`com.android.vending`, module `store-stub`) is a lightweight availability stub signed with the same key. It satisfies applications that only check for a Play Store package.
 
-Hualo Bridge (`dev.hualo.core`) is the native companion:
+Hualo Bridge (`com.hualo.core`) is the native companion:
 
 ```
 Hualo Bridge
@@ -51,7 +51,6 @@ application-owned HMS adapter
 | `gmscore-fcm` | Detects the core and exposes the FCM registration capability. |
 | `transport-fcm` | Local C2DM dispatch, allowlist, encrypted token store and policy tests. |
 | `transport-hms` | Explicit per-app HMS boundary. |
-| `system-module` | Installs all three APKs through Magisk. |
 
 ## Permission ownership and signing
 
@@ -74,7 +73,7 @@ EMUI can kill the core's persistent process with `SIGKILL`, after which Android 
 
 - Doze allowlisting for Hualo Core, Hualo Store and Hualo Bridge (`tools/tune-device.sh` and the module's `service.sh`).
 - `RUN_IN_BACKGROUND` app-op allowance.
-- A 15-minute inexact alarm in Hualo Bridge that sends an explicit `org.microg.gms.gcm.RECONNECT` broadcast to the core, with `FLAG_INCLUDE_STOPPED_PACKAGES`.
+- A 15-minute exact alarm in Hualo Core that re-arms itself and restarts the MCS connection when needed.
 - A boot receiver that schedules the watchdog and triggers a reconnect after boot.
 
 A user-level app cannot completely prevent an OEM killer, so the UI also links to battery settings and the docs require auto-start to be enabled manually.
@@ -104,13 +103,6 @@ It requires the caller to hold `com.google.android.c2dm.permission.SEND`, which 
 - Doze and background allowances applied through ADB.
 - No root required.
 - Seven apps registered in the final run.
-
-### Magisk module
-
-- All three APKs are placed under `system/app` by Magisk's overlay.
-- `service.sh` applies Doze/appop settings and sends a reconnect broadcast.
-- The stock framework and SELinux policy are untouched.
-- Removing the module removes the system copies.
 
 ### Optional privileged integration
 

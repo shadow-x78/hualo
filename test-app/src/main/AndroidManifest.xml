@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <queries>
-        <package android:name="dev.hualo.core" />
+        <package android:name="com.hualo.core" />
     </queries>
 
     <application

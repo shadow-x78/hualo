@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.gmscore"
+    namespace = "com.hualo.gmscore"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

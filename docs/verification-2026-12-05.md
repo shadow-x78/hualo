@@ -11,9 +11,9 @@
 ## Run 1: local C2DM pipeline
 
 - 34 unit tests passed in `core-contracts`.
-- The local dispatcher delivered the exact payload to `dev.hualo.test`.
+- The local dispatcher delivered the exact payload to `com.hualo.test`.
 - The system posted the expected notification.
-- Delivery still worked after `am force-stop dev.hualo.test`.
+- Delivery still worked after `am force-stop com.hualo.test`.
 
 This run validated the payload contract, TTL/duplicate/collapse logic and the receiver path.
 
@@ -68,7 +68,7 @@ Screenshot: `docs/evidence/hualo-core-registered-apps.png`.
 
 - Hualo Bridge, Hualo Core and Hualo Store share the same signing key.
 - Hualo Bridge therefore holds `com.google.android.c2dm.permission.SEND`.
-- With `dev.hualo.test` allowlisted and the local transport enabled, the receiver stored:
+- With `com.hualo.test` allowlisted and the local transport enabled, the receiver stored:
 
 ```
 Hualo test
@@ -111,14 +111,14 @@ This run replaces the source-fork suite with `cleanroom-core`, built from the or
 
 ### Real Firebase client
 
-`fcm-test-app` is a real Firebase client (`dev.hualo.fcmtest`) configured from a real Firebase project. Both Firebase Messaging 24 and 26 were tested; 26 falls back to the legacy registration service when the new binder is unavailable.
+`fcm-test-app` is a real Firebase client (`com.hualo.fcmtest`) configured from a real Firebase project. Both Firebase Messaging 24 and 26 were tested; 26 falls back to the legacy registration service when the new binder is unavailable.
 
 1. The app requested a token through the legacy GMS service.
 2. Hualo Core performed check-in and used the app-provided Firebase Installations auth token in `register3`.
 3. The app received a 142-character FCM token.
 4. Hualo Core showed `Cloud messaging connected`.
 5. A data message was sent through FCM HTTP v1 with a service account.
-6. Hualo Core received it over MCS and delivered it to `dev.hualo.fcmtest`:
+6. Hualo Core received it over MCS and delivered it to `com.hualo.fcmtest`:
 
 ```
 Hualo Core message

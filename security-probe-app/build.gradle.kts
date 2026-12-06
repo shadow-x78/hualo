@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.securityprobe"
+    namespace = "com.hualo.securityprobe"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.hualo.securityprobe"
+        applicationId = "com.hualo.securityprobe"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

@@ -1,6 +1,6 @@
 # Security and privacy
 
-> Current implementation: the clean-room core stores its check-in identity with AES-GCM in the Android Keystore and does not include microG code. The source-fork notes below remain historical; see `docs/cleanroom-fcm.md`.
+> The clean-room core stores its check-in identity with AES-GCM in the Android Keystore and does not include microG code. See `docs/cleanroom-fcm.md`.
 
 ## Assets
 
@@ -12,7 +12,7 @@
 
 ## Trust model
 
-Hualo Core and Hualo Store are built from the pinned Apache-2.0 microG GmsCore source. The source archive checksum is verified, the branding patch is small and visible, and the build is reproducible through `tools/build-hualo-core.sh`.
+Hualo Core and Hualo Store are built from this repository: the clean-room FCM/MCS implementation plus a lightweight store stub. No microG source is imported, linked or shipped.
 
 Consequences:
 
@@ -51,7 +51,7 @@ Hualo Core's own token storage follows the upstream implementation and is outsid
 
 ## Watchdog
 
-Hualo Bridge sends an explicit `org.microg.gms.gcm.RECONNECT` broadcast to Hualo Core every 15 minutes and on boot. The intent targets the core's exported trigger receiver and includes `FLAG_INCLUDE_STOPPED_PACKAGES`. It does not contain payloads or credentials.
+Hualo Core schedules its own exact reconnect alarm and re-arms it on every fire; the alarm carries no payload or credentials.
 
 The watchdog respects the core's Cloud Messaging setting: the normal reconnect action does not force-enable a disabled transport.
 
@@ -71,10 +71,8 @@ HMS is opt-in per application. The core does not route FCM messages into HMS for
 
 ## Device safety
 
-- Back up the device before flashing the Magisk module.
-- Confirm the recovery path before flashing: remove `/data/adb/modules/hualo_gms_bridge` in Magisk safe mode or recovery.
-- The module does not alter the system partition, SELinux policy, or the Huawei framework.
-- `service.sh` only adjusts Doze and `RUN_IN_BACKGROUND` for the three packages and sends a reconnect broadcast; all are reversible.
+- No root, Magisk module or system-partition change is required.
+- Doze and background allowances are applied through ADB for the core and the bridge.
 - Do not install two different builds that both claim `com.google.android.gms` unless their signatures match.
 
 ## Reporting

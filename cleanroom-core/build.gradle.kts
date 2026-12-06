@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.cleanroom.core"
+    namespace = "com.hualo.cleanroom.core"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

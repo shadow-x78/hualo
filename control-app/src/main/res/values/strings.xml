@@ -11,7 +11,7 @@
     <string name="core_installed_detail">Push registration is managed by Hualo Core. Open the core screen to check its state; registered apps are managed by the clean-room engine.</string>
     <string name="core_missing_detail">Install the Hualo Core build from the Magisk module or with adb before expecting FCM push.</string>
     <string name="core_guidance">Keep Device registration and Cloud Messaging enabled in Hualo Core. Disable battery optimization and allow auto-start for the core and your messaging apps.</string>
-    <string name="open_microg_settings">Hualo Core settings</string>
+    <string name="open_core_settings">Hualo Core settings</string>
     <string name="open_cloud_messaging">Cloud Messaging</string>
     <string name="battery_settings">Battery</string>
     <string name="app_info">App info</string>
@@ -57,7 +57,7 @@
     <string name="test_target_hint">Target package</string>
     <string name="test_message_title_hint">Notification title</string>
     <string name="test_message_body_hint">Notification body</string>
-    <string name="test_default_package">dev.hualo.test</string>
+    <string name="test_default_package">com.hualo.test</string>
     <string name="test_default_title">Hualo test</string>
     <string name="test_default_body">This message was routed through the Hualo compatibility layer.</string>
     <string name="send_test">Send test message</string>

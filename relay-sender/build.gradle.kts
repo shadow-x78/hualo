@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.relaysender"
+    namespace = "com.hualo.relaysender"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.hualo.relaysender"
+        applicationId = "com.hualo.relaysender"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

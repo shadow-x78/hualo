@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.secureprefs"
+    namespace = "com.hualo.secureprefs"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

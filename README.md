@@ -4,7 +4,7 @@ Hualo is a GMS/FCM compatibility project for Huawei devices without Google Mobil
 
 ## Status
 
-The clean-room core runs as a normal user app. No root, unlocked bootloader or system-partition change is required. The Magisk module is optional.
+The clean-room core runs as a normal user app. No root, unlocked bootloader or system-partition change is required.
 
 Working on a Huawei PPA-LX2 (Android 10, EMUI 10.1.1) on 2026-12-05:
 
@@ -77,8 +77,6 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `transport-hms` | HMS boundary; per-app only. |
 | `control-app` | Native Hualo Bridge companion. |
 | `test-app` | Controlled receiver for the local bridge. |
-| `system-module` | Magisk packaging for the clean-room core and Hualo Bridge. |
-| `third_party/gmscore` | Historical source-fork material; not part of the clean-room module. |
 
 ## Build
 
@@ -88,12 +86,9 @@ Requirements: JDK 17, Android SDK platform 34, build-tools 34.0.0.
 ./gradlew :cleanroom-fcm:test :relay-protocol:test :relay-tls:test
 ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :fcm-test-app:assembleDebug
 ./gradlew :control-app:assembleDebug
-tools/package-magisk-module.sh
 ```
 
-The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `build/hualo_gms_bridge-v0.1.0-poc.zip`.
-
-## Install without Magisk
+## Install
 
 1. Install `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` first.
 2. Install `store-stub/build/outputs/apk/debug/store-stub-debug.apk` if an app requires the Play Store package.
@@ -115,11 +110,10 @@ The Magisk module contains only Hualo Core and Hualo Bridge. It is written to `b
 | `control-app/build/outputs/apk/debug/control-app-debug.apk` | `4c8226485347cc60ebf8440bb74457bd4b0849935616fde6270ccf2aa4622879` |
 | `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `047441a091a56cb7c9da2814cbe4bfc4bd43dfdedbcfd73d5d53e5713d00eed8` |
 | `security-probe-app/build/outputs/apk/debug/security-probe-app-debug.apk` | `3e0b7953faf37847d55871194705a4a4005edaa18c4658f3c885cb7e3fe0de7b` |
-| `build/hualo_gms_bridge-v0.1.0-poc.zip` | `789bd901f163ba842784712f91ca377f852f55edd606a17f16ac72a2b33697b2` |
 
-## Legacy source-fork suite
+## Removed legacy suite
 
-The earlier Hualo Core/Store built from microG source remains in the repository for history and reference. It is not included in the clean-room module. Its results are in the older verification notes and do not represent the clean-room engine.
+The earlier microG source-fork build and its Magisk packaging were removed on 2026-12-06; the clean-room engine is the only product. The removal is recorded in `cleanup-log.md`.
 
 ## Documentation
 
@@ -140,4 +134,4 @@ The earlier Hualo Core/Store built from microG source remains in the repository 
 
 ## Licensing
 
-The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants are based on Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included in the clean-room module. The relay TLS identity uses Bouncy Castle (MIT); its license file is packaged in the APK. The historical `third_party/gmscore` material remains under its upstream Apache-2.0 license and is not shipped in the clean-room APK.
+The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants are based on Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included in the clean-room module. The relay TLS identity uses Bouncy Castle (MIT); its license file is packaged in the APK. The clean-room protocol notice is kept at `NOTICE-cleanroom.txt`.

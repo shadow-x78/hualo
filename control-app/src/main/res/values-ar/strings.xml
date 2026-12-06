@@ -11,7 +11,7 @@
     <string name="core_installed_detail">تسجيل الإشعارات يديره Hualo Core. افتح المراسلة السحابية لرؤية التطبيقات المسجلة وحالة الاتصال.</string>
     <string name="core_missing_detail">ثبّت نواة Hualo Core من وحدة Magisk أو عبر adb قبل توقع إشعارات FCM.</string>
     <string name="core_guidance">أبقِ تسجيل الجهاز والمراسلة السحابية مفعّلين في Hualo Core. أوقف تحسين البطارية واسمح بالتشغيل التلقائي للنواة وتطبيقات المراسلة.</string>
-    <string name="open_microg_settings">إعدادات Hualo Core</string>
+    <string name="open_core_settings">إعدادات Hualo Core</string>
     <string name="open_cloud_messaging">المراسلة السحابية</string>
     <string name="battery_settings">البطارية</string>
     <string name="app_info">معلومات التطبيق</string>
@@ -57,7 +57,7 @@
     <string name="test_target_hint">الحزمة الهدف</string>
     <string name="test_message_title_hint">عنوان الإشعار</string>
     <string name="test_message_body_hint">نص الإشعار</string>
-    <string name="test_default_package">dev.hualo.test</string>
+    <string name="test_default_package">com.hualo.test</string>
     <string name="test_default_title">اختبار Hualo</string>
     <string name="test_default_body">وصلت هذه الرسالة عبر طبقة توافق Hualo.</string>
     <string name="send_test">إرسال رسالة اختبار</string>

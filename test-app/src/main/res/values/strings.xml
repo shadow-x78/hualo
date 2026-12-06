@@ -21,7 +21,7 @@
     <string name="control_not_installed">Hualo Bridge is not installed.</string>
 
     <string name="instructions_title">How to test</string>
-    <string name="instructions_body">1. Open Hualo Bridge and allowlist dev.hualo.test.\n2. Enable the FCM broadcast transport.\n3. Send a test message from the control app.\n\nThe receiver processes the C2DM intent locally. FCM network registration is not implemented in this proof of concept.</string>
+    <string name="instructions_body">1. Open Hualo Bridge and allowlist com.hualo.test.\n2. Enable the FCM broadcast transport.\n3. Send a test message from the control app.\n\nThe receiver processes the C2DM intent locally. FCM network registration is not implemented in this proof of concept.</string>
 
     <string name="channel_default">Hualo test messages</string>
     <string name="channel_service">Hualo test service</string>

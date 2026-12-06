@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.test"
+    namespace = "com.hualo.test"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.hualo.test"
+        applicationId = "com.hualo.test"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.hualo.transport.fcm"
+    namespace = "com.hualo.transport.fcm"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
