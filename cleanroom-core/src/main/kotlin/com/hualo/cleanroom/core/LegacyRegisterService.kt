@@ -46,8 +46,6 @@ class LegacyRegisterService : Service() {
             val data = message.data ?: return
             val replyTo = message.replyTo
 
-            // Firebase's Messenger IPC (play-services-cloud-messaging) sends the request
-            // bundle in data."data" with the caller package in data."pkg".
             if (message.what in CALL_REGISTER..CALL_GET_PROXIED &&
                 message.obj == null &&
                 replyTo != null &&
@@ -131,8 +129,6 @@ class LegacyRegisterService : Service() {
                     replyMessenger(replyTo, what, id, ack)
                 }
                 CALL_GET_PROXIED -> {
-                    // Retained proxy notifications are not produced by Hualo; an empty
-                    // data bundle is the valid "nothing retained" answer.
                     val empty = Bundle()
                     empty.putBundle("data", Bundle.EMPTY)
                     replyMessenger(replyTo, what, id, empty)
@@ -206,8 +202,6 @@ class LegacyRegisterService : Service() {
         const val ACTION_UNREGISTER = "com.google.android.c2dm.intent.UNREGISTER"
         const val ACTION_LEGACY_REGISTRATION = "com.google.android.c2dm.intent.REGISTRATION"
 
-        // Message.what values of the Firebase Messenger IPC contract
-        // (play-services-cloud-messaging: Rpc.CALL_REGISTER, CALL_MESSAGE_HANDLED, ...).
         const val CALL_REGISTER = 1
         const val CALL_MESSAGE_HANDLED = 3
         const val CALL_RETAIN_PROXIED = 4

@@ -20,8 +20,6 @@ object CoreWatchdog {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val triggerAt = SystemClock.elapsedRealtime() + INTERVAL_MILLIS
-        // targetSdk 29 may use exact alarms without SCHEDULE_EXACT_ALARM; the alarm fires
-        // in Doze and the receiver re-arms the next one.
         try {
             alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.ELAPSED_REALTIME_WAKEUP,

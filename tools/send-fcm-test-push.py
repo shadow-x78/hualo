@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Send one FCM HTTP v1 test message with Hualo's own service account.
-
-Usage:
-  tools/send-fcm-test-push.py --token <registration-token> [--title T] [--body B] [--data-only]
-
-Credentials default to ~/.config/hualo/credentials/service-account.json and can be
-overridden with HUALO_SERVICE_ACCOUNT. The target token must belong to the same
-Firebase project as the service account; tokens issued for another project's sender
-id are rejected by Google with SENDER_ID_MISMATCH.
-"""
-
 import argparse
 import base64
 import json
