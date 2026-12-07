@@ -366,12 +366,7 @@ class RelayService : Service() {
         private const val MAX_ICON_CHARS = 48 * 1024
 
         fun start(context: Context) {
-            val intent = Intent(context, RelayService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            context.startForegroundService(Intent(context, RelayService::class.java))
         }
 
         fun stop(context: Context) {
