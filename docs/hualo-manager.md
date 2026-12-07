@@ -29,6 +29,10 @@ Hualo Manager is the installer and lifecycle app for the suite. It checks the de
 4. Android shows its own install confirmation. Hualo Manager never installs silently.
 5. Reboot and confirm Hualo Core is running; open Hualo for battery and auto-start settings.
 
+## Privacy
+
+See [PRIVACY.md](../PRIVACY.md).
+
 ## Safety
 
 - Only HTTPS GitHub release URLs are used.

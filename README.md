@@ -229,6 +229,10 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [UPDATE](docs/update.md) | Signed update check and install rules |
 
 <a id="contributing"></a>
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md) for data handling.
+
 ## Contributing
 
 1. Fork the repository and create a branch (`feature/`, `fix/`, `docs/`, `chore/`).
