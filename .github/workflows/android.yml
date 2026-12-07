@@ -66,13 +66,26 @@ jobs:
         run: |
           BT="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p release
-          cp cleanroom-core/build/outputs/apk/release/cleanroom-core-release.apk release/hualo-core-${GITHUB_REF_NAME}-release.apk
-          cp control-app/build/outputs/apk/release/control-app-release.apk release/hualo-${GITHUB_REF_NAME}-release.apk
-          cp relay-sender/build/outputs/apk/release/relay-sender-release.apk release/hualo-relay-${GITHUB_REF_NAME}-release.apk
+          cp cleanroom-core/build/outputs/apk/release/cleanroom-core-release.apk release/hualo-core-release.apk
+          cp control-app/build/outputs/apk/release/control-app-release.apk release/hualo-release.apk
+          cp relay-sender/build/outputs/apk/release/relay-sender-release.apk release/hualo-relay-release.apk
           cp store-stub/build/outputs/apk/release/store-stub-release.apk release/hualo-store-release.apk
-          for apk in release/*.apk; do "$BT/apksigner" verify --print-certs "$apk"; done
-          (cd release && sha256sum *.apk > SHA256SUMS)
+          for apk in release/*.apk; do
+            "$BT/apksigner" verify --print-certs "$apk"
+            sha256sum "$apk" > "$apk.sha256"
+          done
+          python3 - "$GITHUB_REF_NAME" <<'PY'
+          import re, sys
+          from pathlib import Path
+          tag = sys.argv[1]
+          version = tag.removeprefix('v')
+          changelog = Path('CHANGELOG.md').read_text()
+          match = re.search(r'^## \[v' + re.escape(version) + r'\][^\n]*\n(.*?)(?=^## \[|\Z)', changelog, re.S | re.M)
+          if not match:
+              raise SystemExit('missing changelog section for ' + tag)
+          Path('release/notes.md').write_text(match.group(1).strip() + '\n')
+          PY
       - uses: softprops/action-gh-release@v2
         with:
           files: release/*
-          generate_release_notes: true
+          body_path: release/notes.md
