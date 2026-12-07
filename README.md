@@ -108,7 +108,7 @@ Requirements: JDK 17, Android SDK platform 37, Gradle wrapper 9.5.0.
 | --- | --- |
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `e85f6f9a66addc926ca6a18174bb521dc83d07063ebd382cdedc25ebf14bc8d9` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `014ec2caba881489c2c580c4fe7b159f6dacc74cc019a1bfe4e2bc3fcc4dded7` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `2253e0862fc1b07127206062e6b86d56edb1b1b88e4a07d732a30b609d572196` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `f7c54e925200bb3589e1f2bd6da52387e1ffaf3d6ab2b60f7e28d34c84588077` |
 | `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `6a4823d73ba894903bdf3c9f019aea3f2740c38f3f84fe155f3c5afc7d62bc2b` |
 
 ## Removed legacy suite

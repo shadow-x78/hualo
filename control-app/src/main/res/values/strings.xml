@@ -20,7 +20,7 @@
     <string name="intent_unavailable">No app can handle this action.</string>
 
     <string name="relay_title">Notification relay</string>
-    <string name="relay_hint">Run signature-checking apps on a GMS device and forward their notifications here. No root or system change is required on this phone.</string>
+    <string name="relay_hint">Optional: run signature-checking apps on a second GMS device and forward their notifications here. Requires Hualo Relay paired with the token below; it is off until you enable and pair it. Apps that run locally with Hualo Core do not need the relay.</string>
     <string name="relay_enable">Enable relay server</string>
     <string name="relay_info">Server: %1$s\nToken: %2$s\nTLS SHA-256: %3$s</string>
     <string name="relay_copy">Copy token</string>

@@ -40,7 +40,6 @@ import com.hualo.transport.fcm.CapabilityProbe
 import com.hualo.transport.fcm.Diagnostics
 import com.hualo.transport.fcm.FcmBroadcastContract
 import com.hualo.transport.fcm.FcmTransport
-import com.hualo.transport.hms.HmsAdapterRegistry
 import com.hualo.ui.HualoCaption
 import com.hualo.ui.HualoEmptyState
 import com.hualo.ui.HualoExpressiveTheme
@@ -55,7 +54,6 @@ class MainActivity : ComponentActivity() {
 
     private val transport: FcmTransport by lazy { HualoApp.transport }
     private val probe: CapabilityProbe by lazy { HualoApp.probe }
-    private val hmsRegistry: HmsAdapterRegistry by lazy { HualoApp.hmsRegistry }
     private val relaySettings by lazy { RelaySettings(this) }
 
     private var device by mutableStateOf("")
@@ -372,7 +370,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun extraCapabilities(): List<Capability> = listOf(
-        hmsRegistry.status(this).toCapability(),
         GmsCoreRuntime.status(this).toCapability()
     )
 
