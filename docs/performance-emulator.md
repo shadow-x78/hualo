@@ -1,3 +1,5 @@
+Historical note: the test client named below was removed on 2026-12-07; the measurements remain valid.
+
 # Hualo Emulator Performance
 
 ## Environment

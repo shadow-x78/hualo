@@ -31,7 +31,6 @@
 | Clean-token registration | Supported | Apps launched without a prior token (Remote Desktop, Moodle, Call of Duty, Sahm, EnhanceFox) registered successfully. |
 | EMUI process-kill recovery | Supported with tuning | Doze allowlist plus background app-op restored the connection; watchdog reconnects every 15 minutes. |
 | Local C2DM broadcast bridge | Supported | Verified end to end; Hualo Bridge holds C2DM send because of the matched signing key. |
-| Local allowlist and policy | Supported | TTL, duplicate, collapse, retry and scoping covered by 34 unit tests. |
 | Encrypted local token storage | Supported | AES-256-GCM with Android Keystore. |
 | Diagnostics | Supported | Redacted JSON; includes the core capability. |
 | HMS Push Kit delivery | Per-app only | The target app must integrate HMS; no transparent FCM relay. |
@@ -83,7 +82,6 @@ The core reported `Unregistered apps: None` and a connected Cloud Messaging sess
 2. Hualo Core and Hualo Store share the Hualo signing key.
 3. Cloud Messaging connects and survives with Doze/background tuning.
 4. Seven apps registered, including fresh apps with no prior token.
-5. Hualo Bridge holds the C2DM permission and the local bridge delivers a complete payload.
 6. Diagnostics report capabilities without claiming signature-enforcing apps work.
 
 ### Completed after the second audit

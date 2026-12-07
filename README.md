@@ -60,7 +60,7 @@ FCM backend
 
 The core performs check-in, forwards the app's Firebase Installation auth token to `register3`, returns the registration token, maintains MCS, and delivers data messages to the requesting package.
 
-Hualo Bridge is a native companion for diagnostics, battery settings and the optional local C2DM bridge. The local bridge is available when Core, Bridge and Store share a signing key.
+Hualo Bridge is a native companion for diagnostics, battery settings, the notification relay and the notification center.
 
 ## Modules
 

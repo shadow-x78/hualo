@@ -1,3 +1,5 @@
+Historical note: test applications and the local C2DM bridge referenced below were removed on 2026-12-07; this page records the earlier run.
+
 # Device verification: 2026-12-05
 
 ## Environment

@@ -36,7 +36,7 @@ Root is not required for the verified installation:
 2. Hualo Store (`com.android.vending`)
 3. Hualo Bridge (`com.hualo.core`)
 
-Core and Store are Hualo builds signed with the same key as the Bridge, so the C2DM send permission and the local bridge work.
+Core, Store and Bridge are Hualo builds signed with the same key for the relay and update path.
 
 ## Critical ordering and permission rules
 
@@ -44,7 +44,7 @@ Core and Store are Hualo builds signed with the same key as the Bridge, so the C
 - Uninstall any previous core with the same package name but a different signature.
 - Do not install the prebuilt microG APK and Hualo Core at the same time.
 - Apps that already hold a token from a previous core may stay unregistered until their Firebase state is refreshed. Reinstalling the app without clearing user data, or using the app's own notification reset, may be required.
-- Hualo Core, Hualo Store and Hualo Bridge must share a signing key for the local bridge permission to work.
+- Hualo Core, Hualo Store and Hualo Bridge share a signing key for the relay and update path.
 
 ## Install without root
 
@@ -66,10 +66,6 @@ Then:
 
 The final verified run listed Brave, Call of Duty, EnhanceFox, Hualo Core, Moodle, Sahm and Windows App, with `Unregistered apps: None`.
 
-## Local bridge
-
-The local C2DM bridge is active when Hualo Core and Hualo Bridge share a key. The demo receiver (`test-app`) was removed in the cleanup; use any allowlisted app that registers a C2DM receiver to verify the local path.
-
 ## EMUI specifics
 
 - Huawei may kill the core's persistent process. The Doze allowlist, background app-op and the 15-minute watchdog are required for reliable push.
@@ -89,7 +85,6 @@ The local C2DM bridge is active when Hualo Core and Hualo Bridge share a key. Th
 - Hualo Core and Hualo Store built from source, branded and installed.
 - Seven apps registered; no unregistered apps.
 - Cloud Messaging connected and survived the final registration batch.
-- Local bridge delivered a complete C2DM payload.
 - Magisk absent; module packaged but not flashed.
 - Screen and stay-on settings changed for testing were restored.
 

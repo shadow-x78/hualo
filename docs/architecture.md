@@ -60,8 +60,6 @@ Hualo Core defines:
 Hualo Core, Hualo Store and Hualo Bridge are signed with the same Hualo key. This has an important consequence:
 
 - Hualo Bridge can hold the C2DM send permission without root.
-- The local C2DM bridge works for any allowlisted application that exposes a compatible receiver.
-- If the companion and the core were signed with different keys, the companion would be denied and the local bridge UI would hide.
 
 The core must own the permission names. Hualo must never define them in a second package.
 
@@ -103,4 +101,3 @@ A platform-signed or privileged build could additionally spoof signatures for ap
 - App has a cached token from another core: it may stay unregistered until its Firebase state is refreshed.
 - App has no FCM integration: no push path exists.
 - HMS-only app: requires its own HMS integration.
-- Local bridge without the C2DM permission: `PERMISSION_DENIED`; the UI hides the path.

@@ -41,11 +41,11 @@ Hualo Core owns the Google permission names:
 - `com.google.android.c2dm.permission.SEND` (`privileged|signature`)
 - `com.google.android.c2dm.permission.RECEIVE` (`normal`)
 
-Hualo Bridge requests the send permission and is granted it because it shares the core's signing certificate. This enables the local bridge without root. A differently signed companion is denied and the UI hides the local path.
+The matched-signing key is still used by the relay and the core update path. Local C2DM dispatch was removed on 2026-12-07.
 
 ## Local token storage
 
-The optional local bridge stores scoped token records in AES-256-GCM ciphertext with an Android Keystore key (`hualo.token.v1`). The store fails closed on corruption. Diagnostics expose only package, project and a truncated SHA-256 fingerprint; raw tokens and payload values are never logged.
+The removed local bridge used scoped token records in AES-256-GCM ciphertext with an Android Keystore key (`hualo.token.v1`). The relay uses the same Keystore-backed token discipline; raw tokens and payload values are never logged.
 
 Hualo Core's own token storage follows the upstream implementation and is outside this store.
 
@@ -82,7 +82,6 @@ A useful diagnostic report contains:
 - device model, Android release, API level and EMUI version;
 - Hualo Core version and package name;
 - whether Hualo Bridge holds the C2DM send permission;
-- transport state and allowlist for the local bridge;
 - capability statuses;
 - token fingerprints for the local store, never tokens;
 - the exact dispatch outcome for a failing package.
