@@ -1,14 +1,14 @@
 <div align="center">
 
 <a href="https://github.com/shadow-x78/hualo">
-  <img src="https://raw.githubusercontent.com/shadow-x78/hualo/main/assets/logo/hualo-banner-dark.png" alt="Hualo banner" width="100%" />
+  <img src="https://raw.githubusercontent.com/shadow-x78/hualo/main/assets/logo/hualo-banner-hero.png" alt="Hualo banner" width="100%" />
 </a>
 
 # Hualo
 
 GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
-[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.18-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
