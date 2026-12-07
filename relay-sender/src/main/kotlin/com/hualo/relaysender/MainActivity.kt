@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         }
 
         HualoScreen(
-            title = "Hualo Relay Sender",
+            title = "Hualo Relay",
             subtitle = "Forward notifications from this GMS device to Hualo Bridge"
         ) {
             HualoSectionCard("Relay server") {

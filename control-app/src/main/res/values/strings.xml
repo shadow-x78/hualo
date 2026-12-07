@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hualo Bridge</string>
+    <string name="app_name">Hualo</string>
     <string name="screen_subtitle">GMS/FCM compatibility for Huawei with the Hualo Core</string>
     <string name="device_format">%1$s %2$s · Android %3$s · API %4$d · EMUI %5$s</string>
     <string name="unknown">unknown</string>

@@ -4,7 +4,7 @@ Hualo is a GMS/FCM compatibility project for Huawei devices without Google Mobil
 
 ## UI
 
-Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. App icons and the notification mark come from `Projects/Designs/Logos/Apps/Hualo/exports` (adaptive foreground, 48-192 px launcher icons, and the white notification mark). Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-bridge-light.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
+Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. App icons and the notification mark come from `Projects/Designs/Logos/Apps/Hualo/exports` (adaptive foreground, 48-192 px launcher icons, and the white notification mark). Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
 
 ## Status
 
@@ -107,9 +107,9 @@ Requirements: JDK 17, Android SDK platform 37, Gradle wrapper 9.5.0.
 | Artifact | SHA-256 |
 | --- | --- |
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `07ebc1c06ad66d985a02a3a24b180aef0664000fce731e3ed049a5ffeea8af04` |
-| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `4f3baaeb10739e5273cbd507b94ef37b78c7750e25ecb443c82b9111dcf6deb6` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `bdbf73ae3b66c0029a6e54623f946cb3743b50778ad55e4adf172893c426ff99` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `6a26704d5c9e720dfb7516e36456f0c316a77c92bbb9d5c6e1942b4e1ce82d3a` |
+| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `fb0dbf27c77f900a689fd5ac9d5a2a5e090f4009157ce3c5134c0304944595db` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `00b3b863a06a341e5d3e8f922ffe5ad8ecd4e367cc5923e77c29be6b5b5defc4` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `52b0cc00d8ac94213284f01bf154415adad7aeb6803dcc15dec573636f69cbf3` |
 
 ## Removed legacy suite
 

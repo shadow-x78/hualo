@@ -27,7 +27,7 @@ class RelaySenderService : Service() {
         }
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Hualo Relay Sender")
+            .setContentTitle("Hualo Relay")
             .setContentText("Forwarding notifications")
             .setOngoing(true)
             .build()
