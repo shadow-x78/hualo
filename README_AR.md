@@ -166,64 +166,95 @@ Firebase
 <a id="هيكل-المشروع"></a>
 ## هيكل المشروع
 
-| المسار | الغرض |
-| :--- | :--- |
-| `cleanroom-core/` | التطبيق المثبت باسم `com.google.android.gms` |
-| `cleanroom-fcm/` | البروتوكول والنقل مع الاختبارات |
-| `core-contracts/` | أنواع Kotlin المشتركة |
-| `control-app/` | Hualo والـrelay وNotification Center |
-| `relay-sender/` | مرسل relay لجهاز GMS |
-| `relay-protocol/`, `relay-tls/` | غلاف relay وTLS المثبت |
-| `secure-prefs/` | تفضيلات مشفرة |
-| `gmscore-fcm/` | حالة النواة وبوابة التسجيل |
-| `store-stub/`, `hualo-ui/` | بديل Play Store وثيم Material 3 |
-| `docs/`, `tools/` | أدلة وأدلة جهاز وسكربتات صيانة |
+```
+hualo/
+├── cleanroom-core/     # التطبيق المثبت باسم com.google.android.gms
+├── cleanroom-fcm/      # check-in وFIS وregister3 وMCS وTLS
+├── core-contracts/     # أنواع FCM والقدرات المشتركة
+├── control-app/        # Hualo وNotification Center
+├── relay-sender/       # مرسل اختياري لجهاز GMS
+├── relay-protocol/     # غلاف relay والسياسة
+├── relay-tls/          # TLS المثبت والتشفير
+├── secure-prefs/       # تفضيلات مشفرة بـKeystore
+├── gmscore-fcm/        # حالة النواة وبوابة التسجيل
+├── store-stub/         # بديل com.android.vending
+├── hualo-ui/           # ثيم Material 3 Expressive
+├── assets/logo/        # البانرات وعائلة التطبيقات
+├── docs/               # الأدلة والأدلة المؤرخة
+└── tools/              # سكربتات التثبيت والضبط والفحص
+```
 
 <a id="الأسئلة-الشائعة"></a>
 ## الأسئلة الشائعة
 
-**هل يحتاج Hualo إلى root؟** لا. يُثبت كتطبيق عادي لأن اسم حزمة GMS متاح على جهاز هواوي بلا GMS.
+<details>
+<summary><b>هل يحتاج Hualo إلى root؟</b></summary>
+<br>
+لا. يُثبت كتطبيق عادي لأن اسم حزمة GMS متاح على جهاز هواوي بلا GMS.
+</details>
 
-**هل تصل إشعارات كل التطبيقات؟** التطبيقات التي تستخدم FCM ولا تتحقق من توقيع Google تعمل عبر Hualo Core. فحص التوقيع وPlay Integrity حدود تشفيرية؛ تلك التطبيقات تحتاج patch أو جهاز GMS مع relay أو GMS Gateway.
+<details>
+<summary><b>هل تصل إشعارات كل التطبيقات؟</b></summary>
+<br>
+التطبيقات التي تستخدم FCM ولا تتحقق من توقيع Google تعمل عبر Hualo Core. فحص التوقيع وPlay Integrity حدود تشفيرية؛ تلك التطبيقات تحتاج patch أو جهاز GMS مع relay أو GMS Gateway.
+</details>
 
-**لماذا توقفت الإشعارات بعد إعادة تثبيت Hualo Core؟** هوية check-in تصدر من Google وتُفقد عند إلغاء التثبيت. التوكنات المخزنة تحتاج تجديداً واحداً من التطبيق؛ والتحديثات القادمة يجب أن تستخدم <code dir="ltr">adb install -r</code>.
+<details>
+<summary><b>لماذا توقفت الإشعارات بعد إعادة تثبيت Hualo Core؟</b></summary>
+<br>
+هوية check-in تصدر من Google وتُفقد عند إلغاء التثبيت. التوكنات المخزنة تحتاج تجديداً واحداً من التطبيق؛ والتحديثات القادمة يجب أن تستخدم <code>adb install -r</code>.
+</details>
 
-**ما هو Hualo Store؟** بديل وجود حزمة فقط للتطبيقات التي تفحص Play Store. لا يقدم تنزيلاً أو شراءً أو شهادة Google.
+<details>
+<summary><b>ما هو Hualo Store؟</b></summary>
+<br>
+بديل وجود حزمة فقط للتطبيقات التي تفحص Play Store. لا يقدم تنزيلاً أو شراءً أو شهادة Google.
+</details>
 
-**هل يجب إبقاء التطبيق مفتوحاً للإشعارات؟** لا. FCM يوقظ التطبيق force-stopped عبر بث C2DM بعد أن يصبح توكنه صالحاً.
+<details>
+<summary><b>هل يجب إبقاء التطبيق مفتوحاً للإشعارات؟</b></summary>
+<br>
+لا. FCM يوقظ التطبيق force-stopped عبر بث C2DM بعد أن يصبح توكنه صالحاً.
+</details>
 
 <a id="التوثيق"></a>
 ## التوثيق
 
-- [Clean-room FCM](docs/cleanroom-fcm.md)
-- [Cloud Messaging binder](docs/cloud-messaging-binder.md)
-- [Notification relay](docs/notification-relay.md)
-- [Signature apps](docs/signature-apps.md)
-- [Compatibility matrix](docs/compatibility-matrix.md)
-- [Architecture](docs/architecture.md)
-- [Security model](docs/security.md)
+الأدلة محفوظة في [`docs/`](docs/) ومُصدَّرة مع الكود.
+
+| المستند | الوصف |
+|----------|-------------|
+| [ARCHITECTURE.md](docs/architecture.md) | الطوبولوجيا والمكوّنات وأسطح الفشل |
+| [CLEANROOM FCM](docs/cleanroom-fcm.md) | check-in وFIS وregister3 وMCS والتسليم |
+| [CLOUD MESSAGING BINDER](docs/cloud-messaging-binder.md) | عقد Messenger والأدلة |
+| [NOTIFICATION RELAY](docs/notification-relay.md) | الاقتران وأوضاع التمرير وغلاف TLS |
+| [SIGNATURE APPS](docs/signature-apps.md) | سلوك توقيع التطبيقات والمسارات بدون root |
+| [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | التطبيقات والأجهزة والحدود |
+| [SECURITY MODEL](docs/security.md) | حدود الثقة والأسرار وقواعد السجل |
 
 <a id="المساهمة"></a>
 ## المساهمة
 
-اقرأ [CONTRIBUTING.md](CONTRIBUTING.md). فروع العمل تستخدم `feature/` أو `fix/` أو `docs/` أو `chore/`، والكوميتات بصيغة `hualo | <type>: <description>`.
+1. اعمل fork وأنشئ فرعاً (`feature/` أو `fix/` أو `docs/` أو `chore/`).
+2. أبقِ اختبارات JVM و`assembleDebug` و`lintDebug` ناجحة.
+3. أضف سطراً في `CHANGELOG.md` وحدّث الوثائق التي يبطلها التغيير.
+4. اكتب الكوميت بصيغة `hualo | <type>: <description>` وافتح Pull Request إلى `main`.
+
+اقرأ [دليل المساهمة](CONTRIBUTING.md) و[قواعد السلوك](CODE_OF_CONDUCT.md). أبلغ عن المشاكل عبر [GitHub Issues](https://github.com/shadow-x78/hualo/issues).
 
 <a id="الرخصة"></a>
 ## الرخصة
 
-Hualo برنامج حر بموجب رخصة GNU General Public License v3.0 أو أحدث. راجع [LICENSE](LICENSE).
-
-كود clean-room في `cleanroom-fcm` و`cleanroom-core` تنفيذ أصلي لـHualo. ثوابت توافق البروتوكول مبنية على تعريف MCS بترخيص BSD من Chromium ومخطط check-in من Android؛ لا يوجد كود microG. هوية TLS للـrelay تستخدم Bouncy Castle (MIT)، وإشعار البروتوكول محفوظ في [NOTICE-cleanroom.txt](NOTICE-cleanroom.txt).
+موزع تحت [رخصة GPL-3.0](LICENSE).
 
 ---
 
 <div align="center">
 
 بُني بواسطة <a href="https://github.com/shadow-x78">shadow-x78</a> ·
-[التوثيق](docs/) ·
-[الإصدارات](https://github.com/shadow-x78/hualo/releases) ·
-[المساهمة](CONTRIBUTING.md)
+[سجل التغييرات](CHANGELOG.md) ·
+[الأمان](SECURITY.md)
 
-<sub>&copy; 2026 Hualo (shadow-x78)</sub>
+<sub>&copy; 2026 Hualo</sub>
 
 </div>

@@ -160,64 +160,95 @@ Firebase backend
 <a id="project-structure"></a>
 ## Project structure
 
-| Path | Purpose |
-| :--- | :--- |
-| `cleanroom-core/` | The app installed as `com.google.android.gms` |
-| `cleanroom-fcm/` | Protocol and transport implementation with tests |
-| `core-contracts/` | Shared Kotlin types |
-| `control-app/` | Hualo, relay receiver and Notification Center |
-| `relay-sender/` | Relay sender for a GMS device |
-| `relay-protocol/`, `relay-tls/` | Relay envelope and pinned TLS |
-| `secure-prefs/` | Encrypted preferences |
-| `gmscore-fcm/` | Core status and registration gateway |
-| `store-stub/`, `hualo-ui/` | Play Store stub and Material 3 theme |
-| `docs/`, `tools/` | Runbooks, evidence and maintenance scripts |
+```
+hualo/
+├── cleanroom-core/     # app installed as com.google.android.gms
+├── cleanroom-fcm/      # check-in, FIS, register3, MCS, TLS
+├── core-contracts/     # shared FCM and capability types
+├── control-app/        # Hualo companion and Notification Center
+├── relay-sender/       # optional sender for a GMS device
+├── relay-protocol/     # relay envelope and policy
+├── relay-tls/          # pinned TLS and crypto
+├── secure-prefs/       # Keystore-backed preferences
+├── gmscore-fcm/        # core status and registration gateway
+├── store-stub/         # com.android.vending availability stub
+├── hualo-ui/           # Material 3 Expressive theme
+├── assets/logo/        # banners and app family
+├── docs/               # guides and dated evidence
+└── tools/              # install, tuning and audit scripts
+```
 
 <a id="faq"></a>
 ## FAQ
 
-**Does Hualo need root?** No. It installs as a normal app because the GMS package name is free on a GMS-free Huawei device.
+<details>
+<summary><b>Does Hualo need root?</b></summary>
+<br>
+No. It installs as a normal app because the GMS package name is free on a GMS-free Huawei device.
+</details>
 
-**Will every app get notifications?** Apps that use FCM and do not verify Google's signature work through Hualo Core. Signature and Play Integrity checks are cryptographic boundaries; those apps need a patch, a real GMS device with relay, or the GMS Gateway.
+<details>
+<summary><b>Will every app get notifications?</b></summary>
+<br>
+Apps that use FCM and do not verify Google's signature work through Hualo Core. Signature and Play Integrity checks are cryptographic boundaries; those apps need a patch, a real GMS device with relay, or the GMS Gateway.
+</details>
 
-**Why did notifications stop after reinstalling Hualo Core?** The check-in identity is server-issued and lost on uninstall. Cached FCM tokens need one app-side refresh; future updates must use `adb install -r`.
+<details>
+<summary><b>Why did notifications stop after reinstalling Hualo Core?</b></summary>
+<br>
+The check-in identity is server-issued and lost on uninstall. Cached FCM tokens need one app-side refresh; future updates must use <code>adb install -r</code>.
+</details>
 
-**What is Hualo Store?** A package-presence stub for apps that check for Play Store. It does not provide downloads, billing or Google's certificate.
+<details>
+<summary><b>What is Hualo Store?</b></summary>
+<br>
+A package-presence stub for apps that check for Play Store. It does not provide downloads, billing or Google's certificate.
+</details>
 
-**Does the app need to stay open for notifications?** No. FCM wakes a force-stopped app through the C2DM broadcast once its token is valid.
+<details>
+<summary><b>Does the app need to stay open for notifications?</b></summary>
+<br>
+No. FCM wakes a force-stopped app through the C2DM broadcast once its token is valid.
+</details>
 
 <a id="documentation"></a>
 ## Documentation
 
-- [Clean-room FCM](docs/cleanroom-fcm.md)
-- [Cloud Messaging binder](docs/cloud-messaging-binder.md)
-- [Notification relay](docs/notification-relay.md)
-- [Signature apps](docs/signature-apps.md)
-- [Compatibility matrix](docs/compatibility-matrix.md)
-- [Architecture](docs/architecture.md)
-- [Security model](docs/security.md)
+The guides are kept in [`docs/`](docs/) and versioned with the source.
+
+| Document | Description |
+|----------|-------------|
+| [ARCHITECTURE.md](docs/architecture.md) | System topology, components and failure surfaces |
+| [CLEANROOM FCM](docs/cleanroom-fcm.md) | Check-in, FIS, register3, MCS and delivery |
+| [CLOUD MESSAGING BINDER](docs/cloud-messaging-binder.md) | Messenger transaction contract and evidence |
+| [NOTIFICATION RELAY](docs/notification-relay.md) | Pairing, forwarding modes and TLS envelope |
+| [SIGNATURE APPS](docs/signature-apps.md) | Per-app signature behaviour and no-root routes |
+| [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | Verified apps, devices and limits |
+| [SECURITY MODEL](docs/security.md) | Trust boundaries, secrets and logging rules |
 
 <a id="contributing"></a>
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Work branches use `feature/`, `fix/`, `docs/` or `chore/`; commits use `hualo | <type>: <description>`.
+1. Fork the repository and create a branch (`feature/`, `fix/`, `docs/`, `chore/`).
+2. Keep the JVM tests, `assembleDebug` and `lintDebug` green.
+3. Add a `CHANGELOG.md` entry and update the docs the change invalidates.
+4. Commit as `hualo | <type>: <description>` and open a pull request against `main`.
+
+Read the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report problems through [GitHub Issues](https://github.com/shadow-x78/hualo/issues).
 
 <a id="license"></a>
 ## License
 
-Hualo is free software under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
-
-The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants follow Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included. The relay TLS identity uses Bouncy Castle (MIT); the clean-room protocol notice is kept at [NOTICE-cleanroom.txt](NOTICE-cleanroom.txt).
+Distributed under the [GPL-3.0 License](LICENSE).
 
 ---
 
 <div align="center">
 
 Built by <a href="https://github.com/shadow-x78">shadow-x78</a> ·
-[Documentation](docs/) ·
-[Releases](https://github.com/shadow-x78/hualo/releases) ·
-[Contributing](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) ·
+[Security](SECURITY.md)
 
-<sub>&copy; 2026 Hualo (shadow-x78)</sub>
+<sub>&copy; 2026 Hualo</sub>
 
 </div>
