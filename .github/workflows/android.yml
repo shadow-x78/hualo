@@ -1,0 +1,74 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests
+        run: ./gradlew :cleanroom-fcm:test :core-contracts:test :relay-protocol:test :relay-tls:test :cleanroom-core:testDebugUnitTest --console=plain
+      - name: Build and lint
+        run: ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :control-app:assembleDebug :relay-sender:assembleDebug :cleanroom-core:lintDebug :store-stub:lintDebug :control-app:lintDebug :relay-sender:lintDebug --console=plain
+      - name: Dependency audit
+        run: python3 tools/audit-dependencies.py
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Restore release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.HUALO_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.HUALO_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.HUALO_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.HUALO_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hualo-release.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/hualo-release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          chmod 600 keystore.properties "$RUNNER_TEMP/hualo-release.keystore"
+      - name: Build signed release
+        run: ./gradlew :cleanroom-core:assembleRelease :store-stub:assembleRelease :control-app:assembleRelease :relay-sender:assembleRelease --console=plain
+      - name: Verify and package
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p release
+          cp cleanroom-core/build/outputs/apk/release/cleanroom-core-release.apk release/hualo-core-${GITHUB_REF_NAME}-release.apk
+          cp control-app/build/outputs/apk/release/control-app-release.apk release/hualo-${GITHUB_REF_NAME}-release.apk
+          cp relay-sender/build/outputs/apk/release/relay-sender-release.apk release/hualo-relay-${GITHUB_REF_NAME}-release.apk
+          cp store-stub/build/outputs/apk/release/store-stub-release.apk release/hualo-store-release.apk
+          for apk in release/*.apk; do "$BT/apksigner" verify --print-certs "$apk"; done
+          (cd release && sha256sum *.apk > SHA256SUMS)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true

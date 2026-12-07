@@ -2,6 +2,13 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.4.1] - 2026-12-07
+
+### Added
+
+- Android CI that runs JVM tests, debug builds, lint and the OSV audit.
+- Tag-only release job that restores the offline keystore from GitHub secrets, builds signed APKs, verifies certificates and publishes checksums.
+
 ## [v0.4.0] - 2026-12-07
 
 ### Added
@@ -52,6 +59,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.4.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.1
 [v0.4.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.0
 [v0.3.19]: https://github.com/shadow-x78/hualo/releases/tag/v0.3.19
 [v0.3.18]: https://github.com/shadow-x78/hualo/releases/tag/v0.3.18

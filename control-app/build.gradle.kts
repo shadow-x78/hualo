@@ -21,8 +21,8 @@ android {
         applicationId = "com.hualo.core"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "0.4.0"
+        versionCode = 3
+        versionName = "0.4.1"
     }
 
     buildFeatures {
