@@ -9,6 +9,7 @@
 توافق GMS/FCM لهواتف هواوي بدون خدمات Google للهواتف المحمولة.
 
 [![النواة](https://img.shields.io/badge/core-0.3.18-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![الرخصة](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
 ![Material 3](https://img.shields.io/badge/Material%203-Expressive-6750a4?style=for-the-badge)
@@ -22,7 +23,10 @@
 
 <a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-**التوثيق:** [`docs/`](docs/) · **الأمان:** [SECURITY.md](SECURITY.md) · **المساهمة:** [CONTRIBUTING.md](CONTRIBUTING.md)
+
+---
+
+**الموقع:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/)
 
 ---
 
@@ -247,7 +251,9 @@ tools/tune-device.sh
 ---
 
 <a id="الترخيص"></a>
-## الترخيص
+## الرخصة
+
+Hualo برنامج حر بموجب رخصة GNU General Public License v3.0 أو أحدث. راجع [LICENSE](LICENSE).
 
 كود clean-room في `cleanroom-fcm` و`cleanroom-core` تنفيذ أصلي لـHualo. ثوابت توافق البروتوكول مبنية على تعريف MCS بترخيص BSD من Chromium ومخطط check-in من Android؛ لا يوجد كود microG. هوية TLS للـrelay تستخدم Bouncy Castle (MIT)، وإشعار البروتوكول محفوظ في [NOTICE-cleanroom.txt](NOTICE-cleanroom.txt).
 

@@ -9,6 +9,7 @@
 GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
 [![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
 ![Material 3](https://img.shields.io/badge/Material%203-Expressive-6750a4?style=for-the-badge)
@@ -22,7 +23,10 @@ GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
 <a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-**Documentation:** [`docs/`](docs/) · **Security:** [SECURITY.md](SECURITY.md) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+
+---
+
+**Website:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/)
 
 ---
 
@@ -247,7 +251,9 @@ Report vulnerabilities through GitHub's private security advisories. See [SECURI
 ---
 
 <a id="licensing"></a>
-## Licensing
+## License
+
+Hualo is free software under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
 
 The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants follow Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included. The relay TLS identity uses Bouncy Castle (MIT); the clean-room protocol notice is kept at [NOTICE-cleanroom.txt](NOTICE-cleanroom.txt).
 
