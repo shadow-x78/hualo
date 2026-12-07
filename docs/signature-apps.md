@@ -1,4 +1,21 @@
-# Signature-enforcing app matrix
+<div align="center">
+
+# Signature-enforcing app matrix - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="signature-apps.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
 
 Android gives no user-space app a way to pass a Google certificate check. This matrix records what was observed per application and the recommended no-root route. It is evidence for the compatibility matrix, not a claim that the signature boundary can be removed.
 

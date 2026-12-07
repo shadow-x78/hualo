@@ -1,4 +1,31 @@
-# Cloud-messaging binder contract
+<div align="center">
+
+# Cloud-messaging binder contract - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="cloud-messaging-binder.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Binding](#binding)
+- [Requests](#requests)
+- [Security](#security)
+- [Verification (2026-12-06)](#verification-2026-12-06)
+- [Limits](#limits)
+
+---
 
 Firebase Messaging 26 depends on `com.google.android.gms:play-services-cloud-messaging:17.4.0`. That client does not use a custom AIDL interface. It binds the GMS package and sends `android.os.Message` objects through Messenger IPC. This document records the contract Hualo Core implements and the evidence that it works without root or system modification.
 

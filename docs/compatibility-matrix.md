@@ -1,4 +1,32 @@
-# Compatibility matrix
+<div align="center">
+
+# Compatibility matrix - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="compatibility-matrix.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Clean-room core (current)](#clean-room-core-current)
+- [Legacy source-fork status (historical)](#legacy-source-fork-status-historical)
+- [Target device](#target-device)
+- [Registered apps in the final run](#registered-apps-in-the-final-run)
+- [Known incompatibilities](#known-incompatibilities)
+- [Acceptance criteria](#acceptance-criteria)
+
+---
 
 ## Clean-room core (current)
 

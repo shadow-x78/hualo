@@ -1,4 +1,35 @@
-# Device notes: Huawei PPA-LX2
+<div align="center">
+
+# Device notes: Huawei PPA-LX2 - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="device-ppalx2.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Current clean-room install](#current-clean-room-install)
+- [Evidence collected during planning](#evidence-collected-during-planning)
+- [Final deployment model](#final-deployment-model)
+- [Critical ordering and permission rules](#critical-ordering-and-permission-rules)
+- [Install without root](#install-without-root)
+- [EMUI specifics](#emui-specifics)
+- [Rollback](#rollback)
+- [Verified run 2026-12-05](#verified-run-2026-12-05)
+- [Clean-room reboot verification 2026-12-07](#clean-room-reboot-verification-2026-12-07)
+
+---
 
 ## Current clean-room install
 

@@ -1,6 +1,34 @@
-Historical note: test applications and the local C2DM bridge referenced below were removed on 2026-12-07; this page records the earlier run.
+<div align="center">
 
-# Device verification: 2026-12-05
+# Device verification: 2026-12-05 - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="verification-2026-12-05.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Environment](#environment)
+- [Run 1: local C2DM pipeline](#run-1-local-c2dm-pipeline)
+- [Run 2: prebuilt microG baseline](#run-2-prebuilt-microg-baseline)
+- [Run 3: Hualo Core built from source](#run-3-hualo-core-built-from-source)
+- [Run 4: clean-room core on device](#run-4-clean-room-core-on-device)
+- [Not verified](#not-verified)
+- [Privacy note](#privacy-note)
+- [Configuration changed during testing](#configuration-changed-during-testing)
+
+---
 
 ## Environment
 

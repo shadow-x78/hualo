@@ -1,4 +1,34 @@
-# Hualo Notification Relay
+<div align="center">
+
+# Hualo Notification Relay - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="notification-relay.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Purpose](#purpose)
+- [Architecture](#architecture)
+- [Request envelope](#request-envelope)
+- [Setup](#setup)
+- [Notification identity](#notification-identity)
+- [Security](#security)
+- [Verified during development](#verified-during-development)
+- [Limits](#limits)
+
+---
 
 ## Purpose
 

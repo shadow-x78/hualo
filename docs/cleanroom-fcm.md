@@ -1,4 +1,37 @@
-# Clean-room FCM/MCS core
+<div align="center">
+
+# Clean-room FCM/MCS core - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="cleanroom-fcm.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Goal](#goal)
+- [Milestone 1: protocol and transport foundations](#milestone-1-protocol-and-transport-foundations)
+- [Live verification (2026-12-05)](#live-verification-2026-12-05)
+- [On-device Android result (2026-12-05)](#on-device-android-result-2026-12-05)
+- [Protocol provenance](#protocol-provenance)
+- [Milestone 2: live check-in, registration and MCS](#milestone-2-live-check-in-registration-and-mcs)
+- [Milestone 3: cloud-messaging binder (complete)](#milestone-3-cloud-messaging-binder-complete)
+- [Message acknowledgement](#message-acknowledgement)
+- [Milestone 4: delivery and integration](#milestone-4-delivery-and-integration)
+- [Milestone 5: device matrix](#milestone-5-device-matrix)
+- [Hard constraints](#hard-constraints)
+
+---
 
 ## Goal
 

@@ -1,4 +1,34 @@
-# Architecture
+<div align="center">
+
+# Architecture - Hualo
+
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=flat-square&logo=semver)](../CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=flat-square&logo=gnu)](../LICENSE)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=flat-square&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=flat-square&logo=kotlin)
+
+</div>
+
+---
+
+## Language
+
+<a href="architecture.md">🇬🇧 English</a> · <a href="../README_AR.md">🇸🇦 العربية</a>
+
+---
+
+## Table of Contents
+
+- [Objective](#objective)
+- [Final data flow](#final-data-flow)
+- [Component responsibilities](#component-responsibilities)
+- [Permission ownership and signing](#permission-ownership-and-signing)
+- [Watchdog and Huawei power management](#watchdog-and-huawei-power-management)
+- [Local C2DM fallback](#local-c2dm-fallback)
+- [Deployment modes](#deployment-modes)
+- [Failure surfaces](#failure-surfaces)
+
+---
 
 > Current implementation: the clean-room core in `cleanroom-core` and `cleanroom-fcm` supersedes the source-fork architecture described below. See `docs/cleanroom-fcm.md` for the working design and device results.
 
