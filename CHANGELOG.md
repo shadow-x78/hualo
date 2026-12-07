@@ -2,6 +2,16 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.3.19] - 2026-12-07
+
+### Added
+
+- Encrypted check-in identity export and import through the system document picker, with PBKDF2-HMAC-SHA256 and AES-GCM.
+
+### Verified
+
+- JVM round-trip, wrong-passphrase and tamper tests for the backup format.
+
 ## [v0.3.18] - 2026-12-07
 
 ### Added
@@ -30,4 +40,5 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.3.19]: https://github.com/shadow-x78/hualo/releases/tag/v0.3.19
 [v0.3.18]: https://github.com/shadow-x78/hualo/releases/tag/v0.3.18

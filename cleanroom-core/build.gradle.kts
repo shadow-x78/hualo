@@ -12,8 +12,8 @@ android {
         applicationId = "com.google.android.gms"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 29
-        versionCode = 252_432_036
-        versionName = "0.3.18"
+        versionCode = 252_432_037
+        versionName = "0.3.19"
     }
 
     buildFeatures {
@@ -52,4 +52,5 @@ dependencies {
 
     implementation(project(":cleanroom-fcm"))
     implementation(project(":core-contracts"))
+    testImplementation(libs.junit)
 }
