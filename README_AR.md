@@ -21,8 +21,6 @@
 
 <a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-**الموقع:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/) · **الإصدارات:** [github.com/shadow-x78/hualo/releases](https://github.com/shadow-x78/hualo/releases)
-
 ---
 
 ## فهرس المحتويات

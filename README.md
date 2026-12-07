@@ -21,8 +21,6 @@ GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
 <a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-**Website:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/) · **Releases:** [github.com/shadow-x78/hualo/releases](https://github.com/shadow-x78/hualo/releases)
-
 ---
 
 ## Table of Contents
