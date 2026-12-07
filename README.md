@@ -1,136 +1,263 @@
+<div align="center">
+
+<a href="https://github.com/shadow-x78/hualo">
+  <img src="assets/logo/hualo-banner.png" alt="Hualo banner" width="100%" />
+</a>
+
 # Hualo
 
-Hualo is a GMS/FCM compatibility project for Huawei devices without Google Mobile Services. The current product is a clean-room FCM/MCS core: no microG code is imported, linked or shipped.
+GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
-## UI
+[![Core](https://img.shields.io/badge/core-0.3.18-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
+![Material 3](https://img.shields.io/badge/Material%203-Expressive-6750a4?style=for-the-badge)
+![No root](https://img.shields.io/badge/root-not%20required-dc2626?style=for-the-badge)
 
-Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. Per-app launcher icons come from `Projects/Designs/Logos/Apps/Hualo/exports/apps/{bridge,core,relay,store}` (48-192 px launcher icons and 108-432 px adaptive foregrounds); the base white notification mark is `exports/brand/notification.svg`, and each app's `ic_notification.xml` adds its role glyph. The bridge mark is shared, with a role glyph: amber dot (Bridge), frost diamond (Core), blue arrow (Relay), muted block (Store). The family overview is `exports/brand/app-family.png`. Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
+</div>
 
-## Status
+---
 
-The clean-room core runs as a normal user app. No root, unlocked bootloader or system-partition change is required.
+## Language
 
-Working on a Huawei PPA-LX2 (Android 10, EMUI 10.1.1) on 2026-12-05:
+<a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-- `cleanroom-core` runs as `com.google.android.gms` with the original Hualo protocol code.
-- A real Firebase client built for verification (removed after the audit) acquired a 142-character FCM token from Hualo Core.
-- Hualo Core connected to Google MCS, received a real FCM HTTP v1 data message, and delivered it to the app.
-- The app displayed the message and posted the notification.
-- Revenge (`app.revenge` 355.10) received live Discord FCM messages through the core and posted its `MESSAGE_CREATE` notification (2026-12-06, `docs/device-revenge.md`).
-- MCS stanzas are acknowledged (`SelectiveAck` + `StreamAck`) and persistent ids are replayed on login; a reconnect no longer duplicates the queued messages.
-- No microG source or APK is part of the clean-room module.
+**Documentation:** [`docs/`](docs/) · **Security:** [SECURITY.md](SECURITY.md) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
-Evidence:
+---
 
-- `docs/evidence/cleanroom-fcm-delivered.png`
-- `docs/evidence/cleanroom-fcm-notification.png`
+## Table of Contents
 
-Protocol tests: 21 offline tests and 5 gated live tests covering check-in, FIS, registration, MCS login and HTTP v1 send/receive.
+- [Overview](#overview)
+- [Why Hualo](#why-hualo)
+- [Features](#features)
+- [Apps](#apps)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Build](#build)
+- [Install](#install)
+- [Notifications and relay](#notifications-and-relay)
+- [Compatibility and limits](#compatibility-and-limits)
+- [Verification](#verification)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licensing](#licensing)
 
-## Per-app signature patch
+---
 
-For an app that enforces Google's signing certificate, the lightweight no-root route is to patch that app's own check. This was verified on a controlled test app: the unpatched build rejected the core, and the patched build accepted it, received a token and displayed a real FCM message. See `docs/signature-patch.md` and `docs/evidence/signature-patch.png`.
+<a id="overview"></a>
+## Overview
 
-This is per-app, not universal. Re-signing a third-party app changes its certificate and may break its account or server-side signature checks. It does not bypass Play Integrity or SafetyNet.
+Hualo replaces the Google Mobile Services push core with a clean-room Android app. It runs as `com.google.android.gms` on a Huawei phone that has no real GMS, performs Google check-in, obtains Firebase Installation tokens, registers FCM tokens through `register3`, keeps the MCS connection, and delivers messages to the app that requested them.
 
-## Notification relay for signature-checking apps
+No root, unlocked bootloader, Magisk module, signature spoofing or system-partition change is required. Hualo is a normal user app because the GMS package name is free on GMS-free Huawei devices.
 
-For apps that must run with real Google Play Services, Hualo Bridge includes a lightweight notification relay. The app runs on a GMS phone or emulator, and a small sender forwards its notifications to the Huawei phone over the local network. This needs no root, no system change and no heavy container; the Huawei side only listens and displays notifications. The relay uses TLS 1.2/1.3 with a pinned self-signed certificate, an inner HMAC-SHA256 and AES-GCM envelope, Keystore-protected tokens and TLS keys, and a default all-app forwarding mode with optional per-package exclusions (or a selected-app allowlist). Relayed notifications keep the original title, body, icon, color and channel in the Hualo Notification Center; Android still attributes the posting package to Hualo Bridge unless the app runs locally. For apps that need their full interface, the GMS Gateway runs them on a real GMS device and mirrors screen and input to the Huawei browser. See `docs/notification-relay.md` and `docs/gms-gateway.md`.
+---
 
-## API level decision
+<a id="why-hualo"></a>
+## Why Hualo
 
-`cleanroom-core` and `store-stub` target API 29 for the PPA-LX2 and its EMUI compatibility semantics. The `ExpiredTargetSdkVersion` lint rule is disabled in those two modules. They are not distributed through the Play Store; raising `targetSdk` would change foreground-service, notification and package behavior and is a separate compatibility project.
+| Problem | Hualo approach |
+| :--- | :--- |
+| Huawei phones ship without GMS, so FCM apps get no push | Clean-room check-in, FIS, `register3`, MCS and C2DM delivery |
+| microG needs signature spoofing or a system patch | Hualo is installed as a normal app under the free GMS package name |
+| Push dies after reboot or Doze | Foreground MCS service, boot receiver, 2-hour safety alarm and 15-minute retry on failure |
+| Reconnects duplicate queued messages | `SelectiveAck`, `StreamAck` and persisted `received_persistent_id` values |
+| Signature-checking apps cannot run locally | Per-app patch, notification relay from a real GMS device, or the browser GMS Gateway |
+| Google UI language on every screen | Hualo apps use Material 3 Expressive with a branded light and dark theme |
 
-## Remaining work
+---
 
-- Firebase Messaging 26's cloud-messaging binder is now implemented and verified: clients bind `com.google.android.c2dm.intent.REGISTER` and speak the `android.os.IMessenger` transaction set (what 1/3/4/5). A cleared Firebase 26 client registered through this path and received a live HTTP v1 message on 2026-12-06. See `docs/cloud-messaging-binder.md`.
-- Battery/Doze hardening has an exact-alarm reconnect chain. On the PPA-LX2, forced Doze (`mState=IDLE`) with the target force-stopped delivered a controlled FCM notification in 6.36 s; force-stopped clients are woken through `FLAG_INCLUDE_STOPPED_PACKAGES` (`docs/evidence/controlled-push-doze.txt`). A broader device matrix is still open.
-- Apps that verify Google's Play Services signature or require Play Integrity cannot be made to pass locally by any user-space app; that is a cryptographic boundary. The no-root paths are a per-app patch, or running the app on a real GMS device through the browser-based GMS Gateway in `docs/gms-gateway.md`. Cisco Jabber is the empirical local example: with the Store stub installed it moves from "Play Store missing" to "signature is invalid".
+<a id="features"></a>
+## Features
 
-## Architecture
+- Clean-room Google check-in and Firebase Installation token flow
+- Firebase Messaging 26 binder contract: register/delete, message handled, retained proxied data
+- MCS transport over TLS with acknowledgment and persistent-id replay
+- C2DM delivery to force-stopped and Doze-restricted apps
+- Material 3 Expressive UI for Hualo, Notification Center, Relay and Core settings
+- Signed notification relay with TLS pinning, HMAC-SHA256 and AES-GCM
+- All-app relay forwarding by default, with selected-app mode and per-package exclusions
+- Notification Center preserving title, body, icon, color and channel
+- No root, no system modification and no Google-signed binary
 
-```
-FCM backend
+---
+
+<a id="apps"></a>
+## Apps
+
+| App | Package | Role |
+| :--- | :--- | :--- |
+| **Hualo** | `com.hualo.core` | Main companion: core status, relay, diagnostics and notification center |
+| **Hualo Core** | `com.google.android.gms` | Push engine: check-in, FIS, registration, MCS and C2DM delivery |
+| **Hualo Store** | `com.android.vending` | Lightweight availability stub for apps that check for Play Store |
+| **Hualo Relay** | `com.hualo.relaysender` | Optional sender for a second device with real Google services |
+
+`Hualo Core` and `Hualo Store` keep the compatibility package names. `Hualo` and `Hualo Relay` use Hualo-owned IDs.
+
+---
+
+<a id="how-it-works"></a>
+## How it works
+
+```text
+Firebase backend
   -> Google MCS
-  -> cleanroom-core (com.google.android.gms)
+  -> Hualo Core (com.google.android.gms)
   -> C2DM receive broadcast
   -> Firebase Messaging service
-  -> notification
+  -> app notification
 ```
 
-The core performs check-in, forwards the app's Firebase Installation auth token to `register3`, returns the registration token, maintains MCS, and delivers data messages to the requesting package.
+For apps that verify Google's certificate, run them on a GMS device and forward their notifications through Hualo Relay to Hualo's Notification Center.
 
-Hualo Bridge is a native companion for diagnostics, battery settings, the notification relay and the notification center.
+---
 
-## Modules
+<a id="requirements"></a>
+## Requirements
 
-| Module | Purpose |
-| --- | --- |
-| `cleanroom-fcm` | From-scratch protobuf, check-in, FIS, register3 and MCS library. No microG code. |
-| `cleanroom-core` | Android `com.google.android.gms` core with token service, MCS and delivery. |
-| `store-stub` | Lightweight `com.android.vending` package so apps that only check for a Play Store stop refusing. |
-| `relay-sender` | Notification forwarder for a real GMS device/emulator; pairs with the Hualo Bridge relay. |
-| `relay-protocol` | HMAC-SHA256 and AES-GCM envelope shared by the relay sender and receiver. |
-| `relay-tls` | Self-signed TLS identity and pinned client/server contexts for the relay. |
-| `secure-prefs` | Android Keystore-backed encrypted preference storage. |
-| `core-contracts` | Pure Kotlin payload, token, delivery and retry logic. |
-| `hualo-ui` | Material 3 Expressive Compose theme and shared components for the Hualo apps. |
-| `gmscore-fcm` | Detects the installed core and reports the FCM capability. |
-| `control-app` | Native Hualo Bridge companion. |
+- Huawei device without Google Mobile Services and with the `com.google.android.gms` package free
+- Android 10 or newer
+- JDK 17
+- Android SDK platform 37 for the current Material 3 1.5 build
+- Gradle wrapper 9.5.0, Kotlin 2.4.21 and AGP 9.3.1
 
+---
+
+<a id="build"></a>
 ## Build
 
-Requirements: JDK 17, Android SDK platform 37, Gradle wrapper 9.5.0.
-
+```bash
+./gradlew :cleanroom-core:assembleDebug \
+  :store-stub:assembleDebug \
+  :control-app:assembleDebug \
+  :relay-sender:assembleDebug
 ```
-./gradlew :cleanroom-fcm:test :relay-protocol:test :relay-tls:test
-./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug
-./gradlew :control-app:assembleDebug
+
+Unit tests and lint:
+
+```bash
+./gradlew :cleanroom-fcm:test :core-contracts:test \
+  :relay-protocol:test :relay-tls:test
+./gradlew :cleanroom-core:lintDebug :control-app:lintDebug \
+  :relay-sender:lintDebug :store-stub:lintDebug
 ```
 
+Dependency audit:
+
+```bash
+python3 tools/audit-dependencies.py
+```
+
+---
+
+<a id="install"></a>
 ## Install
 
-1. Install `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` first.
-2. Install `store-stub/build/outputs/apk/debug/store-stub-debug.apk` if an app requires the Play Store package.
-3. Open the Hualo Core launcher once so Android does not keep the package stopped.
-4. Run `tools/tune-device.sh` to add the core and bridge to the Doze allowlist.
-5. Install an app on the supported Firebase path.
-6. Install `control-app-debug.apk` for Hualo Bridge (optional).
-7. Launch the app and request a token. Hualo Core receives the request, registers the token and starts MCS.
+```bash
+adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
+adb install -r store-stub/build/outputs/apk/debug/store-stub-debug.apk
+adb install -r control-app/build/outputs/apk/debug/control-app-debug.apk
+tools/tune-device.sh
+```
 
-`google-services.json` and a Firebase service account are required only for the live test harness, not for the core runtime. They live outside the repository and are supplied through `HUALO_GOOGLE_SERVICES` and `HUALO_SERVICE_ACCOUNT`; the tracked test app uses an ignored, non-secret placeholder config for compilation.
+Then open **Hualo Core**, disable battery optimization and allow auto-start. Updates to Hualo Core must use `adb install -r`; uninstalling it resets the server-issued check-in identity and cached app tokens.
 
-## Verified artifacts
+---
 
-| Artifact | SHA-256 |
-| --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `cf417322665d564ab86404948228d00135edabe619e16366c5a1ab79261d7527` |
-| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `8145b79e18ad673af37c50758bde0b9c8f8ffb9bfda5f0a7543a123b6ac46e31` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `c52506c7361e22d360fb8451ff9d1345a1885976f1aa128abae45bbc00330ca7` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `e807276f14ecc2e4f28fa6657ac7d4ddf1287328d316ac29e2b35f1b430ba8cc` |
+<a id="notifications-and-relay"></a>
+## Notifications and relay
 
-## Removed legacy suite
+- Apps that use FCM and run locally receive push through Hualo Core. They do not need to stay open; FCM wakes force-stopped apps through the C2DM broadcast.
+- Apps that verify the Google signature cannot pass that check locally. Options: patch the app's own check, run it on a real GMS device with relay, or use the GMS Gateway.
+- Relay is optional. It is off until a second GMS device is paired with the URL, token and TLS pin shown in Hualo.
+- All-app forwarding is the default. Selected-app mode and exclusions are available for sensitive notifications.
 
-The earlier microG source-fork build and its Magisk packaging were removed on 2026-12-06; the clean-room engine is the only product. The removal is recorded in `cleanup-log.md`.
+See [Notification relay](docs/notification-relay.md), [GMS Gateway](docs/gms-gateway.md), and [Signature apps](docs/signature-apps.md).
 
+---
+
+<a id="compatibility-and-limits"></a>
+## Compatibility and limits
+
+- Google signature enforcement and Play Integrity are cryptographic boundaries; no user-space core can pass them.
+- HMS-only apps receive notifications from Huawei Push Kit; Hualo does not proxy HMS.
+- Existing cached FCM tokens from a previous Hualo Core install need one app-side token refresh after a full core reinstall.
+- The Store stub supplies package presence only. It does not provide billing, downloads or Google's signing certificate.
+
+Full matrix: [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
+
+---
+
+<a id="verification"></a>
+## Verification
+
+- 57 JVM tests pass, 0 fail, 5 gated live tests skipped
+- All app lint tasks pass with no `UnusedResources` or owned `ObsoleteSdkInt` findings
+- Firebase 26 token registration, live HTTP v1 delivery, Doze delivery, reboot persistence and forced-stop wake were verified on a Huawei PPA-LX2
+- Evidence and dated device notes: [`docs/evidence/`](docs/evidence/), [`docs/device-revenge.md`](docs/device-revenge.md)
+
+---
+
+<a id="project-structure"></a>
+## Project structure
+
+| Path | Purpose |
+| :--- | :--- |
+| `cleanroom-core` | The GMS-compatible Android app and foreground MCS service |
+| `cleanroom-fcm` | Check-in, FIS, registration, MCS, protobuf and TLS transport |
+| `core-contracts` | Shared FCM payload, capability and JSON types |
+| `control-app` | Hualo companion, relay receiver, Notification Center and diagnostics |
+| `relay-sender` | Optional sender for a GMS device |
+| `relay-protocol`, `relay-tls` | Relay envelope, pinning and crypto |
+| `secure-prefs` | Keystore-backed encrypted preferences |
+| `gmscore-fcm` | Core status and registration gateway |
+| `store-stub`, `hualo-ui` | Play Store stub and the Material 3 Expressive theme |
+| `docs/`, `tools/` | Runbooks, evidence and maintenance scripts |
+
+---
+
+<a id="documentation"></a>
 ## Documentation
 
-- `docs/cleanroom-fcm.md`: protocol, Android core, live results and remaining milestones.
-- `docs/signature-patch.md`: per-app no-root patch method, proof and caveats.
-- `docs/notification-relay.md`: GMS-device notification relay, TLS pinning, setup and limits.
-- `docs/gms-gateway.md`: browser-based screen and input gateway for apps that require real GMS.
-- `docs/performance-emulator.md`: rootable-emulator startup, registration, FCM and TLS measurements.
-- `docs/push-paths.md`: how games and other apps receive notifications, and which transport they use.
-- `docs/notification-center.md`: the remote notification surface that preserves original app metadata without a clone.
-- `docs/architecture.md`: compatibility-layer architecture.
-- `docs/security.md`: trust, token and permission boundaries.
-- `docs/compatibility-matrix.md`
-- `docs/device-ppalx2.md`
-- `docs/verification-2026-12-05.md`
-- `docs/device-revenge.md`
-- `docs/signature-apps.md`: per-app signature behaviour and the no-root route for each class.
-- `tools/audit-dependencies.py`: resolves the Gradle runtime classpaths and checks the Maven coordinates against OSV.
+- [Clean-room FCM](docs/cleanroom-fcm.md)
+- [Cloud Messaging binder](docs/cloud-messaging-binder.md)
+- [Notification relay](docs/notification-relay.md)
+- [Signature apps](docs/signature-apps.md)
+- [Compatibility matrix](docs/compatibility-matrix.md)
+- [Architecture](docs/architecture.md)
+- [Security model](docs/security.md)
 
+---
+
+<a id="contributing"></a>
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Work branches use `feature/`, `fix/`, `docs/` or `chore/`; commits use `hualo | <type>: <description>`.
+
+---
+
+<a id="security"></a>
+## Security
+
+Report vulnerabilities through GitHub's private security advisories. See [SECURITY.md](SECURITY.md) for the trust model, supported versions and the signature boundary.
+
+---
+
+<a id="licensing"></a>
 ## Licensing
 
-The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants are based on Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included in the clean-room module. The relay TLS identity uses Bouncy Castle (MIT); its license file is packaged in the APK. The clean-room protocol notice is kept at `NOTICE-cleanroom.txt`.
+The clean-room code in `cleanroom-fcm` and `cleanroom-core` is Hualo's original implementation. Protocol compatibility constants follow Chromium's BSD-licensed MCS definition and the Android check-in schema; no microG source is included. The relay TLS identity uses Bouncy Castle (MIT); the clean-room protocol notice is kept at [NOTICE-cleanroom.txt](NOTICE-cleanroom.txt).
+
+---
+
+<div align="center">
+
+Built by <a href="https://github.com/shadow-x78">shadow-x78</a> ·
+[Documentation](docs/) ·
+[Security](SECURITY.md) ·
+[Contributing](CONTRIBUTING.md)
+
+</div>
