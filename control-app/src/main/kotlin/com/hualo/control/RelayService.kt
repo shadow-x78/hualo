@@ -237,7 +237,7 @@ class RelayService : Service() {
         if (smallIcon != null) {
             builder.setSmallIcon(Icon.createWithBitmap(smallIcon))
         } else {
-            builder.setSmallIcon(R.drawable.ic_launcher)
+            builder.setSmallIcon(R.drawable.ic_notification)
         }
         decodeBitmap(note.largeIconBase64)?.let(builder::setLargeIcon)
         note.color?.takeIf { it != 0 }?.let(builder::setColor)
@@ -346,7 +346,7 @@ class RelayService : Service() {
 
     private fun buildServiceNotification(): Notification =
         Notification.Builder(this, CHANNEL_SERVICE)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.relay_service_title))
             .setContentText(getString(R.string.relay_service_text))
             .setOngoing(true)
