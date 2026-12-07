@@ -74,17 +74,7 @@ jobs:
             "$BT/apksigner" verify --print-certs "$apk"
             sha256sum "$apk" > "$apk.sha256"
           done
-          python3 - "$GITHUB_REF_NAME" <<'PY'
-          import re, sys
-          from pathlib import Path
-          tag = sys.argv[1]
-          version = tag.removeprefix('v')
-          changelog = Path('CHANGELOG.md').read_text()
-          match = re.search(r'^## \[v' + re.escape(version) + r'\][^\n]*\n(.*?)(?=^## \[|\Z)', changelog, re.S | re.M)
-          if not match:
-              raise SystemExit('missing changelog section for ' + tag)
-          Path('release/notes.md').write_text(match.group(1).strip() + '\n')
-          PY
+          python3 scripts/release-notes.py "$GITHUB_REF_NAME" release/notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: release/*
