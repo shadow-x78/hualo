@@ -151,7 +151,6 @@ Verified on the PPA-LX2 on 2026-12-06: a reconnect after the fix stored 24 ids a
 - Register the package as `com.google.android.gms`.
 - Define the C2DM permissions owned by the core.
 - Convert `DataMessageStanza` into the C2DM extras contract in `core-contracts/FcmPayloadCodec`.
-- Deliver to allowlisted packages and integrate with `transport-fcm` policy.
 - Add diagnostics and capability reporting.
 
 ## Milestone 5: device matrix
