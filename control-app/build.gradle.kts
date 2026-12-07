@@ -58,6 +58,4 @@ dependencies {
     implementation(project(":relay-protocol"))
     implementation(project(":relay-tls"))
     implementation(project(":secure-prefs"))
-    implementation(project(":transport-fcm"))
-    implementation(project(":transport-hms"))
 }

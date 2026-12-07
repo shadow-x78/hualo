@@ -4,7 +4,7 @@ Hualo is a GMS/FCM compatibility project for Huawei devices without Google Mobil
 
 ## UI
 
-Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. Per-app launcher icons come from `Projects/Designs/Logos/Apps/Hualo/exports/apps/{bridge,core,relay,store}` (48-192 px launcher icons and 108-432 px adaptive foregrounds); the base white notification mark is `exports/hualo-notification.svg`, and each app's `ic_notification.xml` adds its role glyph. The bridge mark is shared, with a role glyph: amber dot (Bridge), frost diamond (Core), blue arrow (Relay), muted block (Store). Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
+Hualo Bridge, Notification Center, Relay Sender and Hualo Core settings use Material 3 Expressive (Jetpack Compose BOM 2025.12.00, Material3 1.5.0, expressive motion and shapes). The build uses Kotlin 2.4.21, AGP 9.3.1, Gradle 9.5.0 and compileSdk 37; Material3 1.5 needs compileSdk 37, and AGP 9 runs here with the legacy DSL and external Kotlin flags until the DSL migration is scheduled. Per-app launcher icons come from `Projects/Designs/Logos/Apps/Hualo/exports/apps/{bridge,core,relay,store}` (48-192 px launcher icons and 108-432 px adaptive foregrounds); the base white notification mark is `exports/hualo-notification.svg`, and each app's `ic_notification.xml` adds its role glyph. The bridge mark is shared, with a role glyph: amber dot (Bridge), frost diamond (Core), blue arrow (Relay), muted block (Store). The family overview is `exports/hualo-app-family.png`. Screenshots: `docs/evidence/m3-bridge-dark.png`, `docs/evidence/m3-relay-sender.png`, `docs/evidence/m3-core-setup.png`, `docs/evidence/m3-notification-center.png`.
 
 ## Status
 
@@ -76,8 +76,6 @@ Hualo Bridge is a native companion for diagnostics, battery settings and the opt
 | `core-contracts` | Pure Kotlin payload, token, delivery and retry logic. |
 | `hualo-ui` | Material 3 Expressive Compose theme and shared components for the Hualo apps. |
 | `gmscore-fcm` | Detects the installed core and reports the FCM capability. |
-| `transport-fcm` | Local C2DM dispatcher, encrypted token store and diagnostics. |
-| `transport-hms` | HMS boundary; per-app only. |
 | `control-app` | Native Hualo Bridge companion. |
 
 ## Build
@@ -108,7 +106,7 @@ Requirements: JDK 17, Android SDK platform 37, Gradle wrapper 9.5.0.
 | --- | --- |
 | `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `e85f6f9a66addc926ca6a18174bb521dc83d07063ebd382cdedc25ebf14bc8d9` |
 | `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `014ec2caba881489c2c580c4fe7b159f6dacc74cc019a1bfe4e2bc3fcc4dded7` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `f7c54e925200bb3589e1f2bd6da52387e1ffaf3d6ab2b60f7e28d34c84588077` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `26038fca516a61060362a32f640436a8170703b523fd6c5fc26934043fb965d1` |
 | `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `6a4823d73ba894903bdf3c9f019aea3f2740c38f3f84fe155f3c5afc7d62bc2b` |
 
 ## Removed legacy suite

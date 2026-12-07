@@ -49,8 +49,6 @@ application-owned HMS adapter
 | Hualo Store | Play Store package identity for availability checks. |
 | Hualo Bridge | Status, settings shortcuts, watchdog, local C2DM bridge, diagnostics. |
 | `gmscore-fcm` | Detects the core and exposes the FCM registration capability. |
-| `transport-fcm` | Local C2DM dispatch, allowlist, encrypted token store and policy tests. |
-| `transport-hms` | Explicit per-app HMS boundary. |
 
 ## Permission ownership and signing
 
@@ -80,19 +78,7 @@ A user-level app cannot completely prevent an OEM killer, so the UI also links t
 
 ## Local C2DM fallback
 
-`transport-fcm` remains available for controlled tests and matched-signing deployments:
-
-```
-FcmMessage
-  -> FcmPayloadCodec.validate
-  -> allowlist
-  -> DeliveryPlanner (TTL, duplicate, collapse)
-  -> FcmBroadcastDispatcher
-  -> com.google.android.c2dm.intent.RECEIVE
-  -> authorized receiver
-```
-
-It requires the caller to hold `com.google.android.c2dm.permission.SEND`, which the matched Hualo signing provides. The test receiver validates the exact payload and notification path.
+The local C2DM dispatcher and its allowlist were removed with the legacy bridge path. Local apps receive push directly from Hualo Core; the relay is only for a second GMS device.
 
 ## Deployment modes
 
