@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/shadow-x78/hualo">
-  <img src="assets/logo/hualo-banner.png" alt="شعار Hualo" width="100%" />
+  <img src="https://raw.githubusercontent.com/shadow-x78/hualo/main/assets/logo/hualo-banner.png" alt="شعار Hualo" width="100%" />
 </a>
 
 # Hualo
@@ -13,7 +13,6 @@
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
 ![Material 3](https://img.shields.io/badge/Material%203-Expressive-6750a4?style=for-the-badge)
-![بدون روت](https://img.shields.io/badge/root-not%20required-dc2626?style=for-the-badge)
 
 </div>
 
@@ -23,88 +22,129 @@
 
 <a href="README.md">🇬🇧 English</a> · <a href="README_AR.md">🇸🇦 العربية</a>
 
-
----
-
-**الموقع:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/)
+**الموقع:** [shadow-x78.github.io/hualo](https://shadow-x78.github.io/hualo/) · **الإصدارات:** [github.com/shadow-x78/hualo/releases](https://github.com/shadow-x78/hualo/releases)
 
 ---
 
 ## فهرس المحتويات
 
 - [نظرة عامة](#نظرة-عامة)
-- [لماذا Hualo](#لماذا-hualo)
+- [المقارنة](#المقارنة)
+- [حالات الاستخدام](#حالات-الاستخدام)
 - [المزايا](#المزايا)
-- [التطبيقات](#التطبيقات)
-- [كيف يعمل](#كيف-يعمل)
-- [المتطلبات](#المتطلبات)
-- [البناء](#البناء)
+- [التطبيقات المدعومة](#التطبيقات-المدعومة)
 - [التثبيت](#التثبيت)
-- [الإشعارات والـrelay](#الإشعارات-والـrelay)
-- [التوافق والحدود](#التوافق-والحدود)
-- [التحقق](#التحقق)
+- [الاستخدام](#الاستخدام)
+- [المعمارية](#المعمارية)
 - [هيكل المشروع](#هيكل-المشروع)
+- [الأسئلة الشائعة](#الأسئلة-الشائعة)
 - [التوثيق](#التوثيق)
 - [المساهمة](#المساهمة)
-- [الأمان](#الأمان)
-- [الترخيص](#الترخيص)
+- [الرخصة](#الرخصة)
 
 ---
 
 <a id="نظرة-عامة"></a>
 ## نظرة عامة
 
-يستبدل Hualo نواة إشعارات Google Mobile Services بتطبيق Android مستقل. يعمل باسم <code dir="ltr">com.google.android.gms</code> على هاتف هواوي لا يوجد فيه GMS حقيقي، وينفذ check-in، ويحصل على توكن Firebase Installations، ويسجل توكن FCM عبر <code dir="ltr">register3</code>، ويحافظ على اتصال MCS، ثم يسلم الرسائل إلى التطبيق الذي طلبها.
+يستبدل Hualo نواة إشعارات Google Mobile Services على هاتف هواوي بتطبيق Android مستقل. يُثبت باسم <code dir="ltr">com.google.android.gms</code>، وينفذ check-in، ويحصل على توكن Firebase Installations، ويسجل توكن FCM عبر <code dir="ltr">register3</code>، ويحافظ على اتصال MCS، ويسلم كل رسالة إلى التطبيق صاحبها.
 
-لا يحتاج root ولا فتح bootloader ولا Magisk ولا انتحال توقيع ولا تعديل قسم النظام. Hualo تطبيق مستخدم عادي لأن اسم حزمة GMS متاح على أجهزة هواوي الخالية من GMS.
+يعمل بدون root وبدون فتح bootloader وبدون Magisk وبدون انتحال توقيع وبدون تعديل قسم النظام. ذلك ممكن لأن اسم حزمة GMS متاح على جهاز هواوي لا يحتوي خدمات Google حقيقية.
 
----
+<a id="المقارنة"></a>
+## المقارنة
 
-<a id="لماذا-hualo"></a>
-## لماذا Hualo
+<div dir="rtl" align="right">
 
-| المشكلة | حل Hualo |
-| :--- | :--- |
-| هواتف هواوي بلا GMS، فلا تصل إشعارات تطبيقات FCM | check-in وFIS و<code dir="ltr">register3</code> وMCS وتسليم C2DM من الصفر |
-| microG يحتاج انتحال توقيع أو تعديل نظام | Hualo يُثبت كتطبيق عادي تحت اسم GMS المتاح |
-| الإشعارات تتوقف بعد reboot أو Doze | خدمة MCS foreground، ومستقبل boot، ومنبه أمان كل ساعتين وإعادة محاولة كل 15 دقيقة عند الفشل |
-| إعادة الاتصال تكرر الرسائل | <code dir="ltr">SelectiveAck</code> و<code dir="ltr">StreamAck</code> وحفظ <code dir="ltr">received_persistent_id</code> |
-| تطبيقات تتحقق من توقيع Google لا تعمل محلياً | patch للتطبيق، أو relay من جهاز GMS، أو GMS Gateway في المتصفح |
-| واجهات Google الإنجليزية | تطبيقات Hualo تستخدم Material 3 Expressive بثيم داكن وفاتح بهوية Hualo |
+| الإمكانية | microG | GMS الأصلي | **Hualo** |
+| :--- | :---: | :---: | :---: |
+| بدون root أو تعديل نظام | ⚠️ غالباً يحتاج انتحال توقيع | ✅ نظام أصلي | ✅ تطبيق مستخدم |
+| اسم حزمة GMS | ⚠️ منتحل | ✅ موقّع من Google | ✅ اسم الحزمة متاح |
+| check-in وFIS و`register3` وMCS | ✅ | ✅ | ✅ من الصفر |
+| فحص توقيع Google | ❌ | ✅ | ❌ حد تشفيري |
+| Play Integrity | ❌ | ✅ | ❌ حد تشفيري |
+| التثبيت على هواوي | ⚠️ | ❌ لا يوجد GMS | ✅ تثبيت APK واحد |
+| الواجهة | بسيطة | Google | Material 3 Expressive |
+| relay للتطبيقات الموقعة | ❌ | غير مطلوب | ✅ اختياري |
 
----
+</div>
+
+<a id="حالات-الاستخدام"></a>
+## حالات الاستخدام
+
+<ul dir="rtl" style="padding-right:1.2em">
+<li>إعادة إشعارات FCM إلى هاتف هواوي بلا خدمات Google ولا root.</li>
+<li>إبقاء تطبيق بنكي أو مؤسسي على جهاز GMS حقيقي وتمرير إشعاراته إلى هاتف هواوي.</li>
+<li>استبدال إعداد microG الذي يحتاج انتحال توقيع بتطبيق مستخدم عادي.</li>
+<li>تشخيص تسجيل FCM وتسليم MCS دون حساب Google على الجهاز.</li>
+</ul>
 
 <a id="المزايا"></a>
 ## المزايا
 
-- تنفيذ check-in وتوكن Firebase Installations من الصفر
+- check-in وتوكن Firebase Installations من الصفر
 - عقد binder الخاص بـFirebase Messaging 26: register/delete وmessage handled وretained proxied
-- نقل MCS عبر TLS مع acknowledgment وإعادة persistent ids
+- نقل MCS عبر TLS مع `SelectiveAck` و`StreamAck` وإعادة persistent ids
 - تسليم C2DM لتطبيقات force-stopped والمقيدة بـDoze
-- واجهة Material 3 Expressive لتطبيقات Hualo وNotification Center وRelay وCore
-- relay إشعارات موقّع مع TLS pinning وHMAC-SHA256 وAES-GCM
+- خدمة core foreground مع منبه أمان كل ساعتين وإعادة محاولة كل 15 دقيقة عند الفشل
+- واجهة Material 3 Expressive بثيم داكن وفاتح بهوية Hualo
+- relay موقّع مع TLS pinning وHMAC-SHA256 وAES-GCM
 - تمرير كل التطبيقات افتراضياً مع وضع «تطبيقات محددة» واستثناءات
 - Notification Center يحفظ العنوان والنص والأيقونة واللون والقناة
 - بدون root أو تعديل نظام أو ملف Google موقّع
 
----
-
-<a id="التطبيقات"></a>
-## التطبيقات
+<a id="التطبيقات-المدعومة"></a>
+## التطبيقات المدعومة
 
 | التطبيق | الحزمة | الدور |
 | :--- | :--- | :--- |
 | **Hualo** | `com.hualo.core` | الواجهة الرئيسية: حالة النواة والـrelay والتشخيص وNotification Center |
-| **Hualo Core** | `com.google.android.gms` | محرك الإشعارات: check-in وFIS وتسجيل MCS وتسليم C2DM |
+| **Hualo Core** | `com.google.android.gms` | محرك الإشعارات: check-in وFIS والتسجيل وMCS وتسليم C2DM |
 | **Hualo Store** | `com.android.vending` | بديل خفيف للتطبيقات التي تفحص وجود Play Store |
 | **Hualo Relay** | `com.hualo.relaysender` | مرسل اختياري من جهاز GMS حقيقي |
 
-يبقي `Hualo Core` و`Hualo Store` أسماء التوافق. أما `Hualo` و`Hualo Relay` فتستخدمان معرّفات Hualo.
+يبقي `Hualo Core` و`Hualo Store` أسماء التوافق، بينما يستخدم `Hualo` و`Hualo Relay` معرّفات Hualo.
 
----
+<a id="التثبيت"></a>
+## التثبيت
 
-<a id="كيف-يعمل"></a>
-## كيف يعمل
+المتطلبات: Android 10 أو أحدث، JDK 17، Android SDK platform 37، Gradle wrapper 9.5.0، Kotlin 2.4.21 وAGP 9.3.1.
+
+```bash
+./gradlew :cleanroom-core:assembleDebug \
+  :store-stub:assembleDebug \
+  :control-app:assembleDebug \
+  :relay-sender:assembleDebug
+
+adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
+adb install -r store-stub/build/outputs/apk/debug/store-stub-debug.apk
+adb install -r control-app/build/outputs/apk/debug/control-app-debug.apk
+tools/tune-device.sh
+```
+
+ثم افتح **Hualo Core** وعطّل تحسين البطارية واسمح بالتشغيل التلقائي. تحديث Hualo Core يكون عبر <code dir="ltr">adb install -r</code>؛ إلغاء تثبيته يصفّر هوية check-in الصادرة من Google وتوكنات التطبيقات المخزنة.
+
+اختبارات وlint وفحص الاعتماديات:
+
+```bash
+./gradlew :cleanroom-fcm:test :core-contracts:test \
+  :relay-protocol:test :relay-tls:test
+./gradlew :cleanroom-core:lintDebug :control-app:lintDebug \
+  :relay-sender:lintDebug :store-stub:lintDebug
+python3 tools/audit-dependencies.py
+```
+
+<a id="الاستخدام"></a>
+## الاستخدام
+
+- **FCM المحلي:** ثبّت التطبيق عادة. Hualo Core يسجل توكنه، وFCM يوقظ التطبيق عند وصول الرسالة حتى لو كان مغلقاً أو force-stopped.
+- **relay:** فعّله في Hualo، وانسخ URL والتوكن وبصمة TLS، ثم اقرن Hualo Relay على جهاز GMS ثانٍ. تمرير كل التطبيقات هو الافتراضي، مع وضع «تطبيقات محددة» واستثناءات للإشعارات الحساسة.
+- **Notification Center:** يعرض الإشعارات الممررة بالعنوان والنص والأيقونة واللون والقناة الأصلية.
+- **تطبيقات فحص التوقيع:** patch لفحص التطبيق المحلي، أو تشغيله على جهاز GMS مع relay، أو GMS Gateway في المتصفح.
+- **تطبيقات HMS:** تستقبل من Huawei Push Kit مباشرة، وHualo لا يمرر HMS.
+
+<a id="المعمارية"></a>
+## المعمارية
 
 ```text
 Firebase
@@ -115,113 +155,43 @@ Firebase
   -> إشعار التطبيق
 ```
 
-التطبيقات التي تتحقق من توقيع Google تُشغَّل على جهاز GMS وتُمرَّر إشعاراتها عبر Hualo Relay إلى Notification Center.
-
----
-
-<a id="المتطلبات"></a>
-## المتطلبات
-
-- هاتف هواوي بدون GMS مع اسم الحزمة `com.google.android.gms` متاح
-- Android 10 أو أحدث
-- JDK 17
-- Android SDK platform 37 لبناء Material 3 1.5 الحالي
-- Gradle wrapper 9.5.0 وKotlin 2.4.21 وAGP 9.3.1
-
----
-
-<a id="البناء"></a>
-## البناء
-
-```bash
-./gradlew :cleanroom-core:assembleDebug \
-  :store-stub:assembleDebug \
-  :control-app:assembleDebug \
-  :relay-sender:assembleDebug
-```
-
-الاختبارات وlint:
-
-```bash
-./gradlew :cleanroom-fcm:test :core-contracts:test \
-  :relay-protocol:test :relay-tls:test
-./gradlew :cleanroom-core:lintDebug :control-app:lintDebug \
-  :relay-sender:lintDebug :store-stub:lintDebug
-```
-
-فحص الاعتماديات:
-
-```bash
-python3 tools/audit-dependencies.py
-```
-
----
-
-<a id="التثبيت"></a>
-## التثبيت
-
-```bash
-adb install -r cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk
-adb install -r store-stub/build/outputs/apk/debug/store-stub-debug.apk
-adb install -r control-app/build/outputs/apk/debug/control-app-debug.apk
-tools/tune-device.sh
-```
-
-ثم افتح **Hualo Core** وعطّل تحسين البطارية واسمح بالتشغيل التلقائي. تحديث Hualo Core يجب أن يكون عبر <code dir="ltr">adb install -r</code>؛ إلغاء تثبيته يصفّر هوية check-in الصادرة من Google وتوكنات التطبيقات المخزنة.
-
----
-
-<a id="الإشعارات-والـrelay"></a>
-## الإشعارات والـrelay
-
-- التطبيقات التي تستخدم FCM وتعمل محلياً تستقبل عبر Hualo Core. لا تحتاج أن تبقى مفتوحة؛ FCM يوقظ التطبيقات force-stopped عبر بث C2DM.
-- التطبيقات التي تتحقق من توقيع Google لا يمكنها تجاوز الفحص محلياً. الخيارات: patch للتطبيق، أو جهاز GMS حقيقي مع relay، أو GMS Gateway.
-- الـrelay اختياري، ويبقى مغلقاً حتى تقترن معه نواة GMS ثانية باستخدام URL والتوكن وبصمة TLS الظاهرة في Hualo.
-- تمرير كل التطبيقات هو الوضع الافتراضي، مع وضع «تطبيقات محددة» واستثناءات للإشعارات الحساسة.
-
-اقرأ [Notification relay](docs/notification-relay.md) و[GMS Gateway](docs/gms-gateway.md) و[Signature apps](docs/signature-apps.md).
-
----
-
-<a id="التوافق-والحدود"></a>
-## التوافق والحدود
-
-- فحص توقيع Google وPlay Integrity جدار تشفيري؛ لا نواة مستخدم تتجاوزه.
-- تطبيقات HMS فقط تستقبل من Huawei Push Kit، وHualo لا يمرر HMS.
-- التوكنات المخزنة من تثبيت Hualo Core سابق تحتاج تجديداً واحداً من التطبيق بعد إعادة تثبيت النواة كاملة.
-- Hualo Store يقدم وجود الحزمة فقط، ولا يقدم شراءً أو تنزيلاً أو توقيع Google.
-
-المصفوفة الكاملة: [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
-
----
-
-<a id="التحقق"></a>
-## التحقق
-
-- 57 اختبار JVM ناجح، 0 فشل، 5 اختبارات live مؤجلة
-- كل مهام lint للتطبيقات ناجحة، بلا `UnusedResources` أو `ObsoleteSdkInt` في كودنا
-- تم التحقق من تسجيل Firebase 26، والتسليم عبر HTTP v1، والتسليم في Doze، والثبات بعد reboot، وإيقاظ تطبيق force-stopped على هاتف هواوي PPA-LX2
-- الأدلة: [`docs/evidence/`](docs/evidence/) و[`docs/device-revenge.md`](docs/device-revenge.md)
-
----
+| المكوّن | المسؤولية |
+| :--- | :--- |
+| `cleanroom-core` | تطبيق GMS وخدمة MCS foreground وتسليم C2DM |
+| `cleanroom-fcm` | check-in وFIS و`register3` وMCS وprotobuf وTLS |
+| `core-contracts` | أنواع FCM والقدرات وJSON المشتركة |
+| `control-app` | Hualo والـrelay وNotification Center والتشخيص |
+| `relay-sender`, `relay-protocol`, `relay-tls` | relay الاختياري والغلاف والتشفير المثبت |
+| `secure-prefs` | تفضيلات مشفرة بمفتاح Keystore |
 
 <a id="هيكل-المشروع"></a>
 ## هيكل المشروع
 
 | المسار | الغرض |
 | :--- | :--- |
-| `cleanroom-core` | تطبيق GMS وخدمة MCS foreground |
-| `cleanroom-fcm` | check-in وFIS والتسجيل وMCS وprotobuf وTLS |
-| `core-contracts` | أنواع FCM والقدرات وJSON المشتركة |
-| `control-app` | Hualo والـrelay وNotification Center والتشخيص |
-| `relay-sender` | مرسل اختياري لجهاز GMS |
-| `relay-protocol`, `relay-tls` | غلاف relay والتثبيت والتشفير |
-| `secure-prefs` | تفضيلات مشفرة بمفتاح Keystore |
-| `gmscore-fcm` | حالة النواة وبوابة التسجيل |
-| `store-stub`, `hualo-ui` | بديل Play Store وثيم Material 3 Expressive |
+| `cleanroom-core/` | التطبيق المثبت باسم `com.google.android.gms` |
+| `cleanroom-fcm/` | البروتوكول والنقل مع الاختبارات |
+| `core-contracts/` | أنواع Kotlin المشتركة |
+| `control-app/` | Hualo والـrelay وNotification Center |
+| `relay-sender/` | مرسل relay لجهاز GMS |
+| `relay-protocol/`, `relay-tls/` | غلاف relay وTLS المثبت |
+| `secure-prefs/` | تفضيلات مشفرة |
+| `gmscore-fcm/` | حالة النواة وبوابة التسجيل |
+| `store-stub/`, `hualo-ui/` | بديل Play Store وثيم Material 3 |
 | `docs/`, `tools/` | أدلة وأدلة جهاز وسكربتات صيانة |
 
----
+<a id="الأسئلة-الشائعة"></a>
+## الأسئلة الشائعة
+
+**هل يحتاج Hualo إلى root؟** لا. يُثبت كتطبيق عادي لأن اسم حزمة GMS متاح على جهاز هواوي بلا GMS.
+
+**هل تصل إشعارات كل التطبيقات؟** التطبيقات التي تستخدم FCM ولا تتحقق من توقيع Google تعمل عبر Hualo Core. فحص التوقيع وPlay Integrity حدود تشفيرية؛ تلك التطبيقات تحتاج patch أو جهاز GMS مع relay أو GMS Gateway.
+
+**لماذا توقفت الإشعارات بعد إعادة تثبيت Hualo Core؟** هوية check-in تصدر من Google وتُفقد عند إلغاء التثبيت. التوكنات المخزنة تحتاج تجديداً واحداً من التطبيق؛ والتحديثات القادمة يجب أن تستخدم <code dir="ltr">adb install -r</code>.
+
+**ما هو Hualo Store؟** بديل وجود حزمة فقط للتطبيقات التي تفحص Play Store. لا يقدم تنزيلاً أو شراءً أو شهادة Google.
+
+**هل يجب إبقاء التطبيق مفتوحاً للإشعارات؟** لا. FCM يوقظ التطبيق force-stopped عبر بث C2DM بعد أن يصبح توكنه صالحاً.
 
 <a id="التوثيق"></a>
 ## التوثيق
@@ -234,23 +204,12 @@ tools/tune-device.sh
 - [Architecture](docs/architecture.md)
 - [Security model](docs/security.md)
 
----
-
 <a id="المساهمة"></a>
 ## المساهمة
 
 اقرأ [CONTRIBUTING.md](CONTRIBUTING.md). فروع العمل تستخدم `feature/` أو `fix/` أو `docs/` أو `chore/`، والكوميتات بصيغة `hualo | <type>: <description>`.
 
----
-
-<a id="الأمان"></a>
-## الأمان
-
-أبلغ عن الثغرات عبر GitHub Security Advisories الخاصة. راجع [SECURITY.md](SECURITY.md) لنموذج الثقة والإصدارات المدعومة وحد التوقيع.
-
----
-
-<a id="الترخيص"></a>
+<a id="الرخصة"></a>
 ## الرخصة
 
 Hualo برنامج حر بموجب رخصة GNU General Public License v3.0 أو أحدث. راجع [LICENSE](LICENSE).
@@ -263,7 +222,9 @@ Hualo برنامج حر بموجب رخصة GNU General Public License v3.0 أو
 
 بُني بواسطة <a href="https://github.com/shadow-x78">shadow-x78</a> ·
 [التوثيق](docs/) ·
-[الأمان](SECURITY.md) ·
+[الإصدارات](https://github.com/shadow-x78/hualo/releases) ·
 [المساهمة](CONTRIBUTING.md)
+
+<sub>&copy; 2026 Hualo (shadow-x78)</sub>
 
 </div>
