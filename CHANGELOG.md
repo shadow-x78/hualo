@@ -2,6 +2,25 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.6.0] - 2026-12-07
+
+### Added
+
+- Hualo Manager (`com.hualo.manager`): device check, signed release browser, checksum and certificate verification, per-app install/update through PackageInstaller, debug-to-release migration guidance, relay shortcuts and redacted diagnostics.
+- Manager self-update target and release-parser tests.
+
+### Changed
+
+- Suite version moved to `0.6.0`; Core `versionCode` is `252432041`; Bridge/Relay `versionCode` are `5`.
+
+### Security
+
+- Manager pins the release certificate and per-file SHA-256, requires user consent, and never installs silently.
+
+### Known limits
+
+- The production gates for battery/Doze soak, multi-device matrix and external security review remain open; this is a pre-production Manager release.
+
 ## [v0.4.2] - 2026-12-07
 
 ### Added
@@ -69,6 +88,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.6.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.6.0
 [v0.4.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.2
 [v0.4.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.1
 [v0.4.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.0

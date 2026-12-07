@@ -19,7 +19,8 @@ object ManagedTargets {
         ManagedTarget("Hualo Core", "com.google.android.gms", "hualo-core-release.apk"),
         ManagedTarget("Hualo Store", "com.android.vending", "hualo-store-release.apk"),
         ManagedTarget("Hualo", "com.hualo.core", "hualo-release.apk"),
-        ManagedTarget("Hualo Relay", "com.hualo.relaysender", "hualo-relay-release.apk")
+        ManagedTarget("Hualo Relay", "com.hualo.relaysender", "hualo-relay-release.apk"),
+        ManagedTarget("Hualo Manager", "com.hualo.manager", "hualo-manager-release.apk")
     )
 }
 

@@ -61,7 +61,7 @@ jobs:
             "$RUNNER_TEMP/hualo-release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           chmod 600 keystore.properties "$RUNNER_TEMP/hualo-release.keystore"
       - name: Build signed release
-        run: ./gradlew :cleanroom-core:assembleRelease :store-stub:assembleRelease :control-app:assembleRelease :relay-sender:assembleRelease --console=plain
+        run: ./gradlew :cleanroom-core:assembleRelease :store-stub:assembleRelease :control-app:assembleRelease :relay-sender:assembleRelease :hualo-manager:assembleRelease --console=plain
       - name: Verify and package
         run: |
           BT="$ANDROID_HOME/build-tools/36.0.0"
@@ -70,6 +70,7 @@ jobs:
           cp control-app/build/outputs/apk/release/control-app-release.apk release/hualo-release.apk
           cp relay-sender/build/outputs/apk/release/relay-sender-release.apk release/hualo-relay-release.apk
           cp store-stub/build/outputs/apk/release/store-stub-release.apk release/hualo-store-release.apk
+          cp hualo-manager/build/outputs/apk/release/hualo-manager-release.apk release/hualo-manager-release.apk
           for apk in release/*.apk; do
             "$BT/apksigner" verify --print-certs "$apk"
             sha256sum "$apk" > "$apk.sha256"
