@@ -93,6 +93,7 @@ It runs without root, an unlocked bootloader, Magisk, signature spoofing or a sy
 | **Hualo Core** | `com.google.android.gms` | Push engine: check-in, FIS, registration, MCS and C2DM delivery |
 | **Hualo Store** | `com.android.vending` | Lightweight availability stub for Play Store checks |
 | **Hualo Relay** | `com.hualo.relaysender` | Optional sender for a real GMS device |
+| **Hualo Manager** | `com.hualo.manager` | Signed installer and lifecycle manager for the suite |
 
 `Hualo Core` and `Hualo Store` keep the compatibility package names. `Hualo` and `Hualo Relay` use Hualo-owned IDs.
 
@@ -164,6 +165,7 @@ hualo/
 ├── cleanroom-fcm/      # check-in, FIS, register3, MCS, TLS
 ├── core-contracts/     # shared FCM and capability types
 ├── control-app/        # Hualo companion and Notification Center
+├── hualo-manager/      # signed installer and lifecycle manager
 ├── relay-sender/       # optional sender for a GMS device
 ├── relay-protocol/     # relay envelope and policy
 ├── relay-tls/          # pinned TLS and crypto
@@ -223,6 +225,7 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [SIGNATURE APPS](docs/signature-apps.md) | Per-app signature behaviour and no-root routes |
 | [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | Verified apps, devices and limits |
 | [SECURITY MODEL](docs/security.md) | Trust boundaries, secrets and logging rules |
+| [HUALO MANAGER](docs/hualo-manager.md) | Install, update, migration and relay shortcuts |
 | [UPDATE](docs/update.md) | Signed update check and install rules |
 
 <a id="contributing"></a>

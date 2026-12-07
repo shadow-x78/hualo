@@ -99,6 +99,7 @@
 | **Hualo Core** | `com.google.android.gms` | محرك الإشعارات: check-in وFIS والتسجيل وMCS وتسليم C2DM |
 | **Hualo Store** | `com.android.vending` | بديل خفيف للتطبيقات التي تفحص وجود Play Store |
 | **Hualo Relay** | `com.hualo.relaysender` | مرسل اختياري من جهاز GMS حقيقي |
+| **Hualo Manager** | `com.hualo.manager` | مثبّت ومدير دورة حياة موقّع |
 
 يبقي `Hualo Core` و`Hualo Store` أسماء التوافق، بينما يستخدم `Hualo` و`Hualo Relay` معرّفات Hualo.
 
@@ -170,6 +171,7 @@ hualo/
 ├── cleanroom-fcm/      # check-in وFIS وregister3 وMCS وTLS
 ├── core-contracts/     # أنواع FCM والقدرات المشتركة
 ├── control-app/        # Hualo وNotification Center
+├── hualo-manager/      # مثبّت ومدير دورة حياة موقّع
 ├── relay-sender/       # مرسل اختياري لجهاز GMS
 ├── relay-protocol/     # غلاف relay والسياسة
 ├── relay-tls/          # TLS المثبت والتشفير
@@ -229,6 +231,7 @@ hualo/
 | [SIGNATURE APPS](docs/signature-apps.md) | سلوك توقيع التطبيقات والمسارات بدون root |
 | [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | التطبيقات والأجهزة والحدود |
 | [SECURITY MODEL](docs/security.md) | حدود الثقة والأسرار وقواعد السجل |
+| [HUALO MANAGER](docs/hualo-manager.md) | التثبيت والتحديث والترحيل واختصارات relay |
 | [UPDATE](docs/update.md) | فحص التحديث الموقّع وقواعد التثبيت |
 
 <a id="المساهمة"></a>

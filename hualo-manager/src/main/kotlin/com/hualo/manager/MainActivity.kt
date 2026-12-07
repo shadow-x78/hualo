@@ -32,6 +32,7 @@ import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoPrimaryButton
 import com.hualo.ui.HualoScreen
 import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoSwitchRow
 import com.hualo.ui.HualoTonalButton
 
 class MainActivity : ComponentActivity() {
@@ -39,6 +40,12 @@ class MainActivity : ComponentActivity() {
     private var diagnostics by mutableStateOf("")
     private var gmsFree by mutableStateOf(false)
     private var storeFree by mutableStateOf(false)
+    private var gmsOwner by mutableStateOf<String?>(null)
+    private var storeOwner by mutableStateOf<String?>(null)
+    private var release by mutableStateOf<ReleaseInfo?>(null)
+    private var releaseStatus by mutableStateOf("")
+    private var installStatus by mutableStateOf("")
+    private var identityMarked by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,13 +70,73 @@ class MainActivity : ComponentActivity() {
             HualoSectionCard("Device check") {
                 HualoCaption(
                     if (gmsFree && storeFree) {
-                        "The compatibility package names are free on this device."
+                        "The compatibility package names are available for Hualo."
                     } else {
-                        "A Google-signed GMS or Play Store package already owns a compatibility name. Hualo cannot be installed here."
+                        "A foreign GMS or Play Store package occupies a compatibility name. Hualo cannot replace it without uninstalling that package."
                     }
                 )
-                StatusLine("Google package name", gmsFree)
-                StatusLine("Play Store package name", storeFree)
+                StatusLine("Google package name", gmsFree, gmsOwner)
+                StatusLine("Play Store package name", storeFree, storeOwner)
+            }
+
+            HualoSectionCard("Signed releases") {
+                HualoCaption(
+                    if (release == null) {
+                        "Check the latest signed release before installing or updating."
+                    } else {
+                        "Latest release: ${release?.tag}"
+                    }
+                )
+                HualoPrimaryButton("Check latest release") { checkRelease() }
+                if (release != null) {
+                    ManagedTargets.all.forEach { target ->
+                        HualoTonalButton("Install or update ${target.label}") {
+                            installTarget(target)
+                        }
+                    }
+                }
+                if (releaseStatus.isNotBlank()) HualoCaption(releaseStatus)
+                if (installStatus.isNotBlank()) HualoCaption(installStatus)
+            }
+
+            if (apps.none { it.packageName == PACKAGE_GMS && it.signer == ApkVerifier.RELEASE_CERT_SHA256 }) {
+                HualoSectionCard("Migration or first install") {
+                    HualoCaption(
+                        "A debug-signed or missing Hualo Core cannot be updated in place. Export the " +
+                            "encrypted identity first, uninstall the old Core, install the signed release, " +
+                            "then import the identity."
+                    )
+                    HualoTonalButton("Open Core setup and export identity") { openCoreSetup() }
+                    HualoSwitchRow(
+                        title = "Identity exported",
+                        subtitle = "Required before uninstalling Hualo Core",
+                        checked = identityMarked,
+                        onCheckedChange = { identityMarked = it }
+                    )
+                    HualoTonalButton("Uninstall old Hualo Core", identityMarked) {
+                        startSafely(Intent(Intent.ACTION_DELETE, Uri.parse("package:$PACKAGE_GMS")))
+                    }
+                    HualoTonalButton("Install signed Hualo Core", release != null) {
+                        installTarget(ManagedTargets.all.first { it.packageName == PACKAGE_GMS })
+                    }
+                }
+            }
+
+            HualoSectionCard("Relay") {
+                HualoCaption(
+                    "Relay is optional and needs a second device with real Google services. " +
+                        "Hualo Relay sends notifications to this phone; pairing stays in the Relay app."
+                )
+                HualoTonalButton("Open Hualo Relay") {
+                    startSafely(
+                        Intent().setComponent(
+                            ComponentName(PACKAGE_RELAY, "com.hualo.relaysender.MainActivity")
+                        )
+                    )
+                }
+                HualoTonalButton("Install or update Hualo Relay") {
+                    installTarget(ManagedTargets.all.first { it.packageName == PACKAGE_RELAY })
+                }
             }
 
             HualoSectionCard("Applications") {
@@ -79,7 +146,7 @@ class MainActivity : ComponentActivity() {
                         HualoCaption(app.packageName)
                         HualoCaption(
                             if (app.installed) {
-                                "Installed ${app.versionName ?: "?"} (${app.versionCode}) · signer ${app.signer ?: "?"}"
+                                "Installed ${app.versionName ?: "?"} (${app.versionCode}) · signer ${app.signer?.take(16) ?: "?"}"
                             } else {
                                 "Not installed"
                             }
@@ -109,17 +176,23 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun StatusLine(label: String, ok: Boolean) {
+    private fun StatusLine(label: String, ok: Boolean, owner: String?) {
         Text(
-            "$label: ${if (ok) "available" else "occupied"}",
+            "$label: ${if (ok) "available${if (owner != null) " ($owner installed)" else ""}" else "occupied"}${
+                if (!ok && owner != null) " by another signer" else ""
+            }",
             style = MaterialTheme.typography.bodyMedium,
             color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
         )
     }
 
     private fun refresh() {
-        gmsFree = !isInstalled(PACKAGE_GMS)
-        storeFree = !isInstalled(PACKAGE_STORE)
+        val coreInfo = inspect("Hualo Core", PACKAGE_GMS)
+        val storeInfo = inspect("Hualo Store", PACKAGE_STORE)
+        gmsOwner = if (coreInfo.installed && coreInfo.signer == ApkVerifier.RELEASE_CERT_SHA256) "Hualo Core" else null
+        storeOwner = if (storeInfo.installed && storeInfo.signer == ApkVerifier.RELEASE_CERT_SHA256) "Hualo Store" else null
+        gmsFree = !coreInfo.installed || gmsOwner != null
+        storeFree = !storeInfo.installed || storeOwner != null
         apps = listOf(
             inspect("Hualo", PACKAGE_HUALO),
             inspect("Hualo Core", PACKAGE_GMS),
@@ -138,6 +211,61 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun checkRelease() {
+        releaseStatus = "Checking..."
+        Thread({
+            val info = try {
+                val text = Remote.text("https://api.github.com/repos/shadow-x78/hualo/releases/latest")
+                ReleaseParser.parse(text)
+            } catch (error: Exception) {
+                null
+            }
+            runOnUiThread {
+                release = info
+                releaseStatus = if (info == null) "Could not read the latest release" else "Release verified list loaded"
+            }
+        }, "hualo-release-check").start()
+    }
+
+    private fun installTarget(target: ManagedTarget) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            installStatus = "Allow install unknown apps for Hualo Manager, then retry."
+            runCatching {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName")
+                    )
+                )
+            }
+            return
+        }
+        val info = release ?: return
+        val asset = info.asset(target.assetName) ?: run {
+            installStatus = "${target.label} is not in this release"
+            return
+        }
+        val checksumUrl = asset.checksumUrl ?: run {
+            installStatus = "Missing checksum for ${target.label}"
+            return
+        }
+        installStatus = "Downloading ${target.label}..."
+        Thread({
+            try {
+                val apkBytes = Remote.bytes(asset.url)
+                val checksum = Remote.text(checksumUrl).trim().substringBefore(' ')
+                val file = java.io.File(cacheDir, target.assetName)
+                file.writeBytes(apkBytes)
+                val verified = ApkVerifier.verify(this, file.absolutePath, checksum)
+                require(verified.packageName == target.packageName) { "package mismatch" }
+                Installer.install(this, verified)
+                runOnUiThread { installStatus = "${target.label} sent to the system installer" }
+            } catch (error: Exception) {
+                runOnUiThread { installStatus = "${target.label} failed: ${error.message}" }
+            }
+        }, "hualo-install").start()
+    }
+
     private fun inspect(name: String, packageName: String): ManagedApp {
         return try {
             @Suppress("DEPRECATION")
@@ -148,7 +276,6 @@ class MainActivity : ComponentActivity() {
             val signer = info.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
                 ?.let { java.security.MessageDigest.getInstance("SHA-256").digest(it) }
                 ?.joinToString("") { "%02x".format(it) }
-                ?.take(16)
             ManagedApp(
                 name = name,
                 packageName = packageName,
