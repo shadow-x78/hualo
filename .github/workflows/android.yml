@@ -78,5 +78,8 @@ jobs:
           python3 scripts/release-notes.py "$GITHUB_REF_NAME" release/notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          files: release/*
+          name: Hualo ${{ github.ref_name }}
+          files: |
+            release/*.apk
+            release/*.sha256
           body_path: release/notes.md
