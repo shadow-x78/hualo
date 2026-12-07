@@ -83,6 +83,7 @@ class McsService : Service() {
                     throw IOException("MCS login failed: ${loginError.message ?: loginError.code}")
                 }
                 updateNotification(getString(R.string.notification_connected))
+                CoreWatchdog.scheduleSafety(this)
                 backoffMillis = 5_000L
 
                 while (running.get()) {
@@ -96,6 +97,7 @@ class McsService : Service() {
                 if (running.get()) {
                     Log.w(TAG, "MCS connection ended", error)
                     updateNotification(getString(R.string.notification_reconnecting))
+                    CoreWatchdog.scheduleRetry(this)
                 }
             } finally {
                 transport?.close()

@@ -6,6 +6,6 @@ class HualoCoreApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         CoreServiceStarter.start(this)
-        CoreWatchdog.schedule(this)
+        CoreWatchdog.scheduleRetry(this)
     }
 }

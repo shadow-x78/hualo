@@ -7,6 +7,6 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         CoreServiceStarter.start(context)
-        CoreWatchdog.schedule(context)
+        CoreWatchdog.scheduleRetry(context)
     }
 }

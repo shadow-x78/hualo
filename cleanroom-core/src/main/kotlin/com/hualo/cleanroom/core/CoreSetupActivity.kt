@@ -29,7 +29,7 @@ class CoreSetupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CoreServiceStarter.start(this)
-        CoreWatchdog.schedule(this)
+        CoreWatchdog.scheduleRetry(this)
         batteryExempt = isIgnoringBatteryOptimizations()
 
         setContent {
