@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/shadow-x78/hualo">
-  <img src="https://raw.githubusercontent.com/shadow-x78/hualo/main/assets/logo/hualo-banner-hero.png" alt="شعار Hualo" width="100%" />
+  <img src="https://raw.githubusercontent.com/shadow-x78/hualo/main/assets/logo/github-banner-1600x400.png" alt="شعار Hualo" width="100%" />
 </a>
 
 # Hualo
