@@ -79,8 +79,8 @@ class CapabilityProbe(private val context: Context) {
         if (allowlist.isEmpty()) {
             return Capability(
                 CapabilityIds.FCM_BROADCAST,
-                CapabilityStatus.DEGRADED,
-                "no allowlisted packages"
+                CapabilityStatus.SUPPORTED,
+                "C2DM broadcast ready; add packages to the local allowlist"
             )
         }
 

@@ -47,7 +47,7 @@ class CoreSetupActivity : ComponentActivity() {
 
         HualoScreen(
             title = "Hualo Core",
-            subtitle = "Clean-room FCM core"
+            subtitle = "FCM core"
         ) {
             HualoSectionCard("Status") {
                 Text(

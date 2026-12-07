@@ -13,7 +13,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 29
         versionCode = 252_432_036
-        versionName = "0.3.18-cleanroom"
+        versionName = "0.3.18"
     }
 
     buildFeatures {
