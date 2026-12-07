@@ -104,10 +104,10 @@ Requirements: JDK 17, Android SDK platform 37, Gradle wrapper 9.5.0.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `e85f6f9a66addc926ca6a18174bb521dc83d07063ebd382cdedc25ebf14bc8d9` |
-| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `014ec2caba881489c2c580c4fe7b159f6dacc74cc019a1bfe4e2bc3fcc4dded7` |
-| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `26038fca516a61060362a32f640436a8170703b523fd6c5fc26934043fb965d1` |
-| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `6a4823d73ba894903bdf3c9f019aea3f2740c38f3f84fe155f3c5afc7d62bc2b` |
+| `cleanroom-core/build/outputs/apk/debug/cleanroom-core-debug.apk` | `cf417322665d564ab86404948228d00135edabe619e16366c5a1ab79261d7527` |
+| `store-stub/build/outputs/apk/debug/store-stub-debug.apk` | `8145b79e18ad673af37c50758bde0b9c8f8ffb9bfda5f0a7543a123b6ac46e31` |
+| `control-app/build/outputs/apk/debug/control-app-debug.apk` | `c52506c7361e22d360fb8451ff9d1345a1885976f1aa128abae45bbc00330ca7` |
+| `relay-sender/build/outputs/apk/debug/relay-sender-debug.apk` | `e807276f14ecc2e4f28fa6657ac7d4ddf1287328d316ac29e2b35f1b430ba8cc` |
 
 ## Removed legacy suite
 
