@@ -2,6 +2,16 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.4.2] - 2026-12-07
+
+### Added
+
+- Read-only GitHub release check in Hualo, throttled to once per 24 hours, with a link to the signed release page.
+
+### Security
+
+- Updates remain user-approved; Android enforces the signing certificate and Hualo never installs silently.
+
 ## [v0.4.1] - 2026-12-07
 
 ### Added
@@ -59,6 +69,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.4.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.2
 [v0.4.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.1
 [v0.4.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.0
 [v0.3.19]: https://github.com/shadow-x78/hualo/releases/tag/v0.3.19

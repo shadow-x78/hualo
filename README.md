@@ -8,7 +8,7 @@
 
 GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
-[![Version](https://img.shields.io/badge/version-0.4.1-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.2-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
@@ -223,6 +223,7 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [SIGNATURE APPS](docs/signature-apps.md) | Per-app signature behaviour and no-root routes |
 | [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | Verified apps, devices and limits |
 | [SECURITY MODEL](docs/security.md) | Trust boundaries, secrets and logging rules |
+| [UPDATE](docs/update.md) | Signed update check and install rules |
 
 <a id="contributing"></a>
 ## Contributing

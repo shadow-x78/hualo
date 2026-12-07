@@ -46,6 +46,8 @@ class MainActivity : ComponentActivity() {
     private var relayEnabled by mutableStateOf(false)
     private var relayInfo by mutableStateOf("")
     private var diagnostics by mutableStateOf("")
+    private var updateStatus by mutableStateOf("")
+    private var updateUrl by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,6 +118,15 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 HualoTonalButton(getString(R.string.copy)) { copyDiagnostics() }
+                HualoTonalButton("Check for updates") { checkUpdates(force = true) }
+                if (updateUrl != null) {
+                    HualoTonalButton("Open release page") {
+                        updateUrl?.let { startSafely(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(it))) }
+                    }
+                }
+                if (updateStatus.isNotBlank()) {
+                    HualoCaption(updateStatus)
+                }
             }
 
             HualoCaption(getString(R.string.footer_note))
@@ -125,6 +136,22 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshAll()
+        if (UpdateChecker.shouldCheck(this)) checkUpdates(force = false)
+    }
+
+    private fun checkUpdates(force: Boolean) {
+        Thread({
+            val info = UpdateChecker.check(BuildConfig.VERSION_NAME)
+            UpdateChecker.markChecked(this)
+            runOnUiThread {
+                updateUrl = info?.url
+                updateStatus = when {
+                    info != null -> "Update available: ${info.tag}"
+                    force -> "Hualo is up to date"
+                    else -> ""
+                }
+            }
+        }, "hualo-update-check").start()
     }
 
     private fun toggleRelay(enabled: Boolean) {

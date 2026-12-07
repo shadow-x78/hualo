@@ -8,7 +8,7 @@
 
 توافق GMS/FCM لهواتف هواوي بدون خدمات Google للهواتف المحمولة.
 
-[![الإصدار](https://img.shields.io/badge/version-0.4.1-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![الإصدار](https://img.shields.io/badge/version-0.4.2-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
 [![الرخصة](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
@@ -229,6 +229,7 @@ hualo/
 | [SIGNATURE APPS](docs/signature-apps.md) | سلوك توقيع التطبيقات والمسارات بدون root |
 | [COMPATIBILITY MATRIX](docs/compatibility-matrix.md) | التطبيقات والأجهزة والحدود |
 | [SECURITY MODEL](docs/security.md) | حدود الثقة والأسرار وقواعد السجل |
+| [UPDATE](docs/update.md) | فحص التحديث الموقّع وقواعد التثبيت |
 
 <a id="المساهمة"></a>
 ## المساهمة
