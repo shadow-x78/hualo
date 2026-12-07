@@ -28,7 +28,7 @@ jobs:
       - name: Tests
         run: ./gradlew :cleanroom-fcm:test :core-contracts:test :relay-protocol:test :relay-tls:test :cleanroom-core:testDebugUnitTest --console=plain
       - name: Build and lint
-        run: ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :control-app:assembleDebug :relay-sender:assembleDebug :cleanroom-core:lintDebug :store-stub:lintDebug :control-app:lintDebug :relay-sender:lintDebug --console=plain
+        run: ./gradlew :cleanroom-core:assembleDebug :store-stub:assembleDebug :control-app:assembleDebug :relay-sender:assembleDebug :hualo-manager:assembleDebug :cleanroom-core:lintDebug :store-stub:lintDebug :control-app:lintDebug :relay-sender:lintDebug :hualo-manager:lintDebug --console=plain
       - name: Dependency audit
         run: python3 tools/audit-dependencies.py
 
