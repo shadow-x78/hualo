@@ -21,8 +21,8 @@ android {
         applicationId = "com.hualo.manager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.6.0"
+        versionCode = 2
+        versionName = "0.6.1"
     }
 
     buildFeatures {

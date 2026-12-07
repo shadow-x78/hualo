@@ -20,8 +20,8 @@ android {
         applicationId = "com.android.vending"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 29
-        versionCode = 84_022_636
-        versionName = "40.2.26-hualo"
+        versionCode = 84_022_637
+        versionName = "40.2.27-hualo"
     }
 
     signingConfigs {
