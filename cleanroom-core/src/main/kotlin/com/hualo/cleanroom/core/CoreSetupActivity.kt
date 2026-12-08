@@ -288,7 +288,7 @@ class CoreSetupActivity : ComponentActivity() {
                     title = "Battery optimization",
                     trailingContent = {
                         HualoStatusPill(
-                            if (batteryExempt) "Exempt" else "Needs attention",
+                            if (batteryExempt) "Doze exempt" else "Needs attention",
                             if (batteryExempt) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.tertiary
                         )
@@ -298,10 +298,8 @@ class CoreSetupActivity : ComponentActivity() {
 
             HualoPrimaryButton("Disable battery optimization") { requestBatteryExemption() }
             HualoTonalButton("App settings and auto-start") { openAppSettings() }
-            HualoTonalButton("Start cloud messaging") {
-                CoreServiceStarter.start(this@CoreSetupActivity)
-                toast("Cloud messaging service started")
-            }
+
+            HualoCaption("Doze exemption is separate from Huawei app launch control.")
 
             HualoSectionTitle("Identity backup")
             HualoCaption("Back up the check-in identity before uninstalling.")

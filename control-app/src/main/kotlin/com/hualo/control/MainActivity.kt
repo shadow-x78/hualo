@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -80,6 +81,9 @@ class MainActivity : ComponentActivity() {
     private var diagnostics by mutableStateOf("")
     private var updateStatus by mutableStateOf("")
     private var updateUrl by mutableStateOf<String?>(null)
+    private var deviceShort by mutableStateOf("")
+    private var coreVersion by mutableStateOf("")
+    private var batteryExempt by mutableStateOf(false)
     private var screen by mutableStateOf("main")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -121,7 +125,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            HualoCaption(device.uppercase())
+                            HualoCaption(deviceShort)
                             Text(
                                 if (coreInstalled) "Hualo is ready" else "Hualo Core is missing",
                                 style = MaterialTheme.typography.headlineMedium
@@ -150,12 +154,12 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            if (coreInstalled) coreStatus else getString(R.string.core_missing),
+                            if (coreInstalled) "Hualo Core $coreVersion installed" else getString(R.string.core_missing),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    HualoCaption(getString(R.string.core_guidance))
+                    HualoCaption("Push registration is managed by Hualo Core.")
                     HualoPrimaryButton(getString(R.string.open_core_settings), coreInstalled) {
                         openCoreSettings()
                     }
@@ -173,7 +177,7 @@ class MainActivity : ComponentActivity() {
                 QuickTile(
                     icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_battery),
                     title = "Battery",
-                    subtitle = "Optimization settings",
+                    subtitle = if (batteryExempt) "Doze exempt" else "Optimization active",
                     modifier = Modifier.weight(1f)
                 ) { openBatterySettings() }
             }
@@ -209,7 +213,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            HualoCaption(getString(R.string.footer_note))
         }
     }
 
@@ -409,11 +412,15 @@ class MainActivity : ComponentActivity() {
         )
         val status = GmsCoreRuntime.status(this)
         coreInstalled = status.mode == GmsCoreMode.MICROG_PREBUILT
+        coreVersion = status.versionName ?: "?"
         coreStatus = if (coreInstalled) {
             getString(R.string.core_installed, status.versionName ?: "?", status.versionCode)
         } else {
             getString(R.string.core_missing)
         }
+        deviceShort = "${Build.MANUFACTURER.uppercase()} ${Build.MODEL} / Android ${Build.VERSION.RELEASE}"
+        batteryExempt = getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(GmsCoreRuntime.GMS_PACKAGE) == true
         coreDetail = getString(
             if (coreInstalled) R.string.core_installed_detail else R.string.core_missing_detail
         )
