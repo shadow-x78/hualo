@@ -50,3 +50,9 @@ Hualo Manager can install updates and guide the identity backup, but it cannot f
 ## Evidence
 
 On 2026-12-08 the signed Core was running and connected, Revenge 356.11 initialized Firebase (`FirebaseApp: Device unlocked`) but produced no `resolved messenger package` request; no delivery line followed. That is the stale-token case, not an MCS transport failure.
+
+After clearing Revenge's data and signing in again on 2026-12-08 at 22:43, Hualo Core logged:
+
+`HualoCoreLegacy: resolved messenger package app.revenge`
+
+That confirms the app requested a fresh token and the registration repaired itself. A later Discord event should therefore be delivered; the missing step was the app-side token refresh, not the Core transport.
