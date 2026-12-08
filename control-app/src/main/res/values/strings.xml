@@ -11,7 +11,7 @@
     <string name="core_installed_detail">Push registration is managed by Hualo Core. Open the core screen to check its state; registered apps are managed by Hualo Core.</string>
     <string name="core_missing_detail">Install the Hualo Core build from the Magisk module or with adb before expecting FCM push.</string>
     <string name="core_guidance">Keep Device registration and Cloud Messaging enabled in Hualo Core. Disable battery optimization and allow auto-start for the core and your messaging apps.</string>
-    <string name="open_core_settings">Hualo Core settings</string>
+    <string name="open_core_settings">Open core settings</string>
     <string name="open_cloud_messaging">Cloud Messaging</string>
     <string name="battery_settings">Battery</string>
     <string name="app_info">App info</string>

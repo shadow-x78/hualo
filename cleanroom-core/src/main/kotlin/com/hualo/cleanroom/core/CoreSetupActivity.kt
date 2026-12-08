@@ -82,7 +82,8 @@ class CoreSetupActivity : ComponentActivity() {
         CoreWatchdog.scheduleRetry(this)
         batteryExempt = isIgnoringBatteryOptimizations()
         versionLabel = runCatching {
-            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+            val info = packageManager.getPackageInfo(packageName, 0)
+            "${info.versionName.orEmpty()} (${info.longVersionCode})"
         }.getOrDefault("")
 
         setContent {

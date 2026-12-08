@@ -24,7 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -131,7 +131,7 @@ fun HualoAppBar(
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
             }
         }
-        HualoLogo(logoRole, 30.dp)
+        HualoLogo(HualoRole.BRIDGE, 30.dp)
         Spacer(Modifier.width(10.dp))
         Text(
             title,
@@ -145,7 +145,7 @@ fun HualoAppBar(
         }
         if (onSettings != null) {
             IconButton(onClick = onSettings) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                Icon(Icons.Outlined.Tune, contentDescription = "Settings")
             }
         }
     }

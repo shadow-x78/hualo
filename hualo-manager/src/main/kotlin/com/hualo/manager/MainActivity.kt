@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
             HualoGroup {
                 HualoRow(
                     title = "Google package name",
-                    subtitle = if (gmsOwner != null) "$gmsOwner installed" else null,
+                    subtitle = null,
                     trailingContent = {
                         HualoStatusPill(
                             if (gmsFree) "Available" else "Occupied",
@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
                 HualoDivider()
                 HualoRow(
                     title = "Play Store package name",
-                    subtitle = if (storeOwner != null) "$storeOwner installed" else null,
+                    subtitle = null,
                     trailingContent = {
                         HualoStatusPill(
                             if (storeFree) "Available" else "Occupied",
@@ -184,7 +184,7 @@ class MainActivity : ComponentActivity() {
                                 .size(40.dp)
                                 .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
                             contentAlignment = androidx.compose.ui.Alignment.Center
-                                ) { HualoLogo(roleFor(app.packageName), 26.dp) }
+                                ) { HualoLogo(HualoRole.BRIDGE, 26.dp) }
                         Column(Modifier.weight(1f)) {
                             Text(app.name, style = MaterialTheme.typography.bodyLarge)
                             HualoCaption(app.packageName)
@@ -198,14 +198,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    private fun roleFor(packageName: String): HualoRole = when (packageName) {
-        PACKAGE_GMS -> HualoRole.CORE
-        PACKAGE_STORE -> HualoRole.STORE
-        PACKAGE_RELAY -> HualoRole.RELAY
-        packageName -> HualoRole.MANAGER
-        else -> HualoRole.BRIDGE
     }
 
     @Composable
