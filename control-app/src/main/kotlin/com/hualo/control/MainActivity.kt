@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(20.dp))
             ) {
                 Column(
                     Modifier.padding(20.dp),
@@ -226,7 +226,7 @@ class MainActivity : ComponentActivity() {
     ) {
         Column(
             modifier = modifier
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

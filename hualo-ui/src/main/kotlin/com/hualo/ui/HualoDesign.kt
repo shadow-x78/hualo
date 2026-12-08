@@ -98,13 +98,14 @@ fun HualoStatusPill(
 ) {
     Row(
         modifier = Modifier
+            .height(24.dp)
             .background(color.copy(alpha = 0.14f), CircleShape)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Box(Modifier.size(7.dp).background(color, CircleShape))
-        Text(text, color = color, style = MaterialTheme.typography.labelMedium)
+        Text(text, color = color, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp))
     }
 }
 
@@ -123,7 +124,9 @@ fun HualoAppBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .background(MaterialTheme.colorScheme.surface)
+            .height(64.dp)
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
@@ -131,11 +134,11 @@ fun HualoAppBar(
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
             }
         }
-        HualoLogo(HualoRole.BRIDGE, 30.dp)
+        HualoLogo(HualoRole.BRIDGE, 24.dp)
         Spacer(Modifier.width(10.dp))
         Text(
             title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
@@ -183,9 +186,9 @@ fun HualoPage(
                 .fillMaxSize()
                 .padding(inner)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 20.dp)
+                .padding(top = 16.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             content = content
         )
     }
@@ -209,7 +212,7 @@ fun HualoGroup(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(20.dp))
     ) {
         Column(content = content)
     }
@@ -246,7 +249,7 @@ fun HualoRow(
             if (subtitle != null) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
