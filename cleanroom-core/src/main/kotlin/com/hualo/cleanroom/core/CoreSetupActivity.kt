@@ -186,8 +186,11 @@ class CoreSetupActivity : ComponentActivity() {
 
     private fun importIdentity(uri: android.net.Uri) {
         try {
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: error("could not open backup")
+            val bytes = readBounded(uri)
+            if (bytes == null) {
+                toast("Backup is too large or unreadable")
+                return
+            }
             val identity = IdentityBackup.import(bytes, passphrase)
             val store = CoreStore(this)
             if (store.load() != null) {
@@ -202,6 +205,24 @@ class CoreSetupActivity : ComponentActivity() {
         } catch (error: Exception) {
             toast("Import failed: ${error.message}")
         }
+    }
+
+    private fun readBounded(uri: android.net.Uri): ByteArray? {
+        val limit = 64 * 1024
+        contentResolver.openInputStream(uri)?.use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > limit) return null
+                output.write(buffer, 0, read)
+            }
+            return output.toByteArray()
+        }
+        return null
     }
 
     private fun restartCore() {

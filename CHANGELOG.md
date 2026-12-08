@@ -2,6 +2,20 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.8.0] - 2026-12-08
+
+### Security
+
+- Pinned GitHub Actions to commit SHAs.
+- Bounded identity-backup import to 64 KiB.
+- Refused APK downgrades in Hualo Manager.
+- Restricted the Core diagnostics provider to its registration path.
+- Added the independent security review report.
+
+### Changed
+
+- Suite version is `0.8.0`; Core `252432047`; Bridge/Relay/Manager codes `11/11/7`.
+
 ## [v0.7.3] - 2026-12-08
 
 ### Changed
@@ -131,6 +145,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.8.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.8.0
 [v0.7.3]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.3
 [v0.7.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.2
 [v0.7.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.1

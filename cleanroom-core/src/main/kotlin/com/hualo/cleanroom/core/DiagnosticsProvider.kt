@@ -16,6 +16,7 @@ class DiagnosticsProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
         sortOrder: String?
     ): Cursor {
+        require(uri.lastPathSegment == "registrations") { "unknown diagnostics path" }
         val context = context ?: error("no context")
         val cursor = MatrixCursor(arrayOf("timestamp", "package"))
         RegistrationLedger.snapshot(context).forEach { line ->

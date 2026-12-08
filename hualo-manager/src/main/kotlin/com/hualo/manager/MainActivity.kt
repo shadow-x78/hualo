@@ -375,6 +375,14 @@ class MainActivity : ComponentActivity() {
                 file.writeBytes(apkBytes)
                 val verified = ApkVerifier.verify(this, file.absolutePath, checksum)
                 require(verified.packageName == target.packageName) { "package mismatch" }
+                val installedCode = runCatching {
+                    packageManager.getPackageInfo(target.packageName, 0).longVersionCode
+                }.getOrNull()
+                if (installedCode != null) {
+                    require(verified.versionCode >= installedCode) {
+                        "downgrade refused (${verified.versionCode} < $installedCode)"
+                    }
+                }
                 Installer.install(this, verified)
                 runOnUiThread { installStatus = "${target.label} sent to the system installer" }
             } catch (error: Exception) {
