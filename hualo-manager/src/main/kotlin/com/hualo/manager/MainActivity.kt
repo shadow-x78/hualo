@@ -205,6 +205,18 @@ class MainActivity : ComponentActivity() {
             appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("GMS package free: $gmsFree")
             appendLine("Store package free: $storeFree")
+            appendLine("Recent registrations:")
+            val uri = Uri.parse("content://com.google.android.gms.hualo.diagnostics")
+            val rows = runCatching {
+                contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add("${cursor.getString(0)} ${cursor.getString(1)}")
+                        }
+                    }
+                }.orEmpty()
+            }.getOrElse { listOf("unavailable: ${it.javaClass.simpleName}") }
+            if (rows.isEmpty()) appendLine("none") else rows.takeLast(8).forEach { appendLine(it) }
             apps.forEach {
                 appendLine("${it.name}: ${if (it.installed) "${it.versionName}/${it.versionCode}" else "missing"}")
             }

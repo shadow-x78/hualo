@@ -52,6 +52,7 @@ object TokenRegistrar {
         extras: Bundle,
         deleteOverride: Boolean? = null
     ): RegistrationOutcome {
+        RegistrationLedger.record(context, packageName)
         val delete = deleteOverride ?: (extras.getString("delete") == "1")
 
         val identity = CheckinManager.ensure(context)
