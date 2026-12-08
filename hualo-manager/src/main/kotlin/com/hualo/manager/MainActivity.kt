@@ -16,8 +16,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,13 +39,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoGroup
+import com.hualo.ui.HualoMark
+import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
-import com.hualo.ui.HualoScreen
-import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoRow
+import com.hualo.ui.HualoSectionTitle
+import com.hualo.ui.HualoStatusPill
 import com.hualo.ui.HualoSwitchRow
 import com.hualo.ui.HualoTonalButton
 
@@ -63,127 +83,198 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun ManagerScreen() {
-        HualoScreen(
-            title = "Hualo Manager",
-            subtitle = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
-        ) {
-            HualoSectionCard("Device check") {
-                HualoCaption(
-                    if (gmsFree && storeFree) {
-                        "The compatibility package names are available for Hualo."
-                    } else {
-                        "A foreign GMS or Play Store package occupies a compatibility name. Hualo cannot replace it without uninstalling that package."
-                    }
-                )
-                StatusLine("Google package name", gmsFree, gmsOwner)
-                StatusLine("Play Store package name", storeFree, storeOwner)
-            }
+        val migration = apps.none {
+            it.packageName == PACKAGE_GMS && it.signer == ApkVerifier.RELEASE_CERT_SHA256
+        }
+        if (migration) {
+            MigrationScreen()
+            return
+        }
 
-            HualoSectionCard("Signed releases") {
-                HualoCaption(
-                    if (release == null) {
-                        "Check the latest signed release before installing or updating."
-                    } else {
-                        "Latest release: ${release?.tag}"
+        HualoPage(title = "Hualo Manager", statusText = "Installed") {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.SystemUpdate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text("Latest release", style = MaterialTheme.typography.headlineMedium)
                     }
-                )
-                HualoPrimaryButton("Check latest release") { checkRelease() }
-                if (release != null) {
-                    ManagedTargets.all.forEach { target ->
-                        HualoTonalButton("Install or update ${target.label}") {
-                            installTarget(target)
-                        }
-                    }
-                }
-                if (releaseStatus.isNotBlank()) HualoCaption(releaseStatus)
-                if (installStatus.isNotBlank()) HualoCaption(installStatus)
-            }
-
-            if (apps.none { it.packageName == PACKAGE_GMS && it.signer == ApkVerifier.RELEASE_CERT_SHA256 }) {
-                HualoSectionCard("Migration or first install") {
                     HualoCaption(
-                        "A debug-signed or missing Hualo Core cannot be updated in place. Export the " +
-                            "encrypted identity first, uninstall the old Core, install the signed release, " +
-                            "then import the identity."
+                        if (release == null) {
+                            "Check the latest signed release before installing or updating."
+                        } else {
+                            "Latest scheduled release: ${release?.tag}"
+                        }
                     )
-                    HualoTonalButton("Open Core setup and export identity") { openCoreSetup() }
-                    HualoSwitchRow(
-                        title = "Identity exported",
-                        subtitle = "Required before uninstalling Hualo Core",
-                        checked = identityMarked,
-                        onCheckedChange = { identityMarked = it }
-                    )
-                    HualoTonalButton("Uninstall old Hualo Core", identityMarked) {
-                        startSafely(Intent(Intent.ACTION_DELETE, Uri.parse("package:$PACKAGE_GMS")))
-                    }
-                    HualoTonalButton("Install signed Hualo Core", release != null) {
-                        installTarget(ManagedTargets.all.first { it.packageName == PACKAGE_GMS })
+                    HualoPrimaryButton("Check latest release") { checkRelease() }
+                    if (releaseStatus.isNotBlank()) HualoCaption(releaseStatus)
+                    if (installStatus.isNotBlank()) HualoCaption(installStatus)
+                }
+            }
+
+            if (release != null) {
+                HualoGroup {
+                    ManagedTargets.all.forEachIndexed { index, target ->
+                        if (index > 0) HualoDivider()
+                        HualoRow(
+                            title = target.label,
+                            subtitle = target.packageName,
+                            trailing = "Install",
+                            onClick = { installTarget(target) }
+                        )
                     }
                 }
             }
 
-            HualoSectionCard("Relay") {
-                HualoCaption(
-                    "Relay is optional and needs a second device with real Google services. " +
-                        "Hualo Relay sends notifications to this phone; pairing stays in the Relay app."
+            HualoSectionTitle("Compatibility names")
+            HualoGroup {
+                HualoRow(
+                    title = "Google package name",
+                    subtitle = if (gmsOwner != null) "$gmsOwner installed" else null,
+                    trailingContent = {
+                        HualoStatusPill(
+                            if (gmsFree) "Available" else "Occupied",
+                            if (gmsFree) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.error
+                        )
+                    }
                 )
-                HualoTonalButton("Open Hualo Relay") {
-                    startSafely(
-                        Intent().setComponent(
-                            ComponentName(PACKAGE_RELAY, "com.hualo.relaysender.MainActivity")
+                HualoDivider()
+                HualoRow(
+                    title = "Play Store package name",
+                    subtitle = if (storeOwner != null) "$storeOwner installed" else null,
+                    trailingContent = {
+                        HualoStatusPill(
+                            if (storeFree) "Available" else "Occupied",
+                            if (storeFree) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.error
                         )
-                    )
-                }
-                HualoTonalButton("Install or update Hualo Relay") {
-                    installTarget(ManagedTargets.all.first { it.packageName == PACKAGE_RELAY })
-                }
+                    }
+                )
             }
 
-            HualoSectionCard("Applications") {
-                apps.forEach { app ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(app.name, style = MaterialTheme.typography.titleMedium)
-                        HualoCaption(app.packageName)
-                        HualoCaption(
-                            if (app.installed) {
-                                "Installed ${app.versionName ?: "?"} (${app.versionCode}) · signer ${app.signer?.take(16) ?: "?"}"
-                            } else {
-                                "Not installed"
+            HualoSectionTitle("Apps")
+            HualoGroup {
+                apps.forEachIndexed { index, app ->
+                    if (index > 0) HualoDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                runCatching { startActivity(packageManager.getLaunchIntentForPackage(app.packageName)) }
                             }
+                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
+                            contentAlignment = androidx.compose.ui.Alignment.Center
+                        ) { HualoMark(24.dp) }
+                        Column(Modifier.weight(1f)) {
+                            Text(app.name, style = MaterialTheme.typography.bodyLarge)
+                            HualoCaption(app.packageName)
+                        }
+                        Text(
+                            if (app.installed) app.versionName ?: "?" else "Not installed",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-            }
-
-            HualoSectionCard("Actions") {
-                HualoPrimaryButton("Open signed releases") { openReleases() }
-                HualoTonalButton("Open Hualo Core setup") { openCoreSetup() }
-                HualoTonalButton("Open Hualo") { openHualo() }
-                HualoTonalButton("Battery optimization settings") { openBatterySettings() }
-            }
-
-            HualoSectionCard("Diagnostics") {
-                SelectionContainer {
-                    Text(
-                        diagnostics,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                HualoTonalButton("Copy diagnostics") { copyDiagnostics() }
             }
         }
     }
 
     @Composable
-    private fun StatusLine(label: String, ok: Boolean, owner: String?) {
-        Text(
-            "$label: ${if (ok) "available${if (owner != null) " ($owner installed)" else ""}" else "occupied"}${
-                if (!ok && owner != null) " by another signer" else ""
-            }",
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-        )
+    private fun MigrationScreen() {
+        HualoPage(
+            title = "Hualo Manager",
+            statusText = "Action needed",
+            statusColor = MaterialTheme.colorScheme.tertiary
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF3B2E12), RoundedCornerShape(22.dp))
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(
+                        Icons.Outlined.WarningAmber,
+                        contentDescription = null,
+                        tint = Color(0xFFF2C14E),
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Text(
+                        "Migration required",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color(0xFFF7D589)
+                    )
+                    Text(
+                        "A debug-signed or missing Hualo Core cannot be updated in place. Export the identity, uninstall the old Core, then install the signed release.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFF7D589).copy(alpha = 0.8f)
+                    )
+                }
+            }
+
+            HualoSectionTitle("Steps")
+            HualoGroup {
+                StepRow(1, "Export identity")
+                HualoDivider()
+                StepRow(2, "Uninstall old Hualo Core")
+                HualoDivider()
+                StepRow(3, "Install signed Hualo Core")
+                HualoDivider()
+                StepRow(4, "Import identity")
+            }
+            HualoSwitchRow(
+                title = "Identity exported",
+                subtitle = "Required before uninstalling Hualo Core",
+                checked = identityMarked,
+                onCheckedChange = { identityMarked = it }
+            )
+            HualoPrimaryButton("Open Core setup") { openCoreSetup() }
+            HualoTonalButton("Uninstall old Hualo Core", identityMarked) {
+                startSafely(Intent(Intent.ACTION_DELETE, Uri.parse("package:$PACKAGE_GMS")))
+            }
+            HualoTonalButton("Install signed Hualo Core", release != null) {
+                installTarget(ManagedTargets.all.first { it.packageName == PACKAGE_GMS })
+            }
+            HualoCaption("This state appears only when the installed Hualo Core is not release-signed.")
+        }
+    }
+
+    @Composable
+    private fun StepRow(number: Int, label: String) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                Modifier
+                    .size(24.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Text("$number", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+            }
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 
     private fun refresh() {

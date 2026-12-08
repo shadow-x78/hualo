@@ -14,10 +14,33 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudQueue
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SettingsEthernet
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,13 +49,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import com.hualo.gmscore.GmsCoreMode
 import com.hualo.gmscore.GmsCoreRuntime
 import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoExpressiveTheme
+import com.hualo.ui.HualoGroup
+import com.hualo.ui.HualoMark
+import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
-import com.hualo.ui.HualoScreen
-import com.hualo.ui.HualoSectionCard
+import com.hualo.ui.HualoRow
+import com.hualo.ui.HualoSectionTitle
+import com.hualo.ui.HualoStatusPill
 import com.hualo.ui.HualoSwitchRow
 import com.hualo.ui.HualoTonalButton
 
@@ -48,6 +77,7 @@ class MainActivity : ComponentActivity() {
     private var diagnostics by mutableStateOf("")
     private var updateStatus by mutableStateOf("")
     private var updateUrl by mutableStateOf<String?>(null)
+    private var screen by mutableStateOf("main")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,76 +90,252 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun BridgeScreen() {
-        HualoScreen(
+        when (screen) {
+            "settings" -> SettingsScreen()
+            "connection" -> ConnectionScreen()
+            "diagnostics" -> DiagnosticsScreen()
+            else -> MainScreen()
+        }
+    }
+
+    @Composable
+    private fun MainScreen() {
+        HualoPage(
             title = getString(R.string.app_name),
-            subtitle = device.ifBlank { getString(R.string.screen_subtitle) }
+            statusText = if (coreInstalled) "Core active" else "Core missing",
+            statusColor = if (coreInstalled) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.error,
+            onSettings = { screen = "settings" }
         ) {
-            HualoSectionCard(getString(R.string.core_card_title)) {
-                Text(
-                    coreStatus,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (coreInstalled) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.error
-                )
-                HualoCaption(coreDetail)
-                HualoCaption(getString(R.string.core_guidance))
-                HualoPrimaryButton(getString(R.string.open_core_settings), coreInstalled) {
-                    openCoreSettings()
-                }
-                HualoTonalButton(getString(R.string.open_cloud_messaging), coreInstalled) {
-                    openCloudMessaging()
-                }
-                HualoTonalButton(getString(R.string.battery_settings), coreInstalled) {
-                    openBatterySettings()
-                }
-                HualoTonalButton(getString(R.string.app_info), coreInstalled) {
-                    openCoreAppInfo()
-                }
-            }
-
-            HualoSectionCard(getString(R.string.relay_title)) {
-                HualoCaption(getString(R.string.relay_hint))
-                HualoSwitchRow(
-                    title = getString(R.string.relay_enable),
-                    subtitle = null,
-                    checked = relayEnabled,
-                    onCheckedChange = { toggleRelay(it) }
-                )
-                SelectionContainer {
-                    Text(
-                        relayInfo,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                HualoTonalButton(getString(R.string.notification_center)) {
-                    startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
-                }
-                HualoTonalButton(getString(R.string.relay_copy)) { copyRelayToken() }
-                HualoTonalButton(getString(R.string.relay_copy_fingerprint)) { copyRelayFingerprint() }
-            }
-
-            HualoSectionCard(getString(R.string.diagnostics_title)) {
-                SelectionContainer {
-                    Text(
-                        diagnostics,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                HualoTonalButton(getString(R.string.copy)) { copyDiagnostics() }
-                HualoTonalButton("Check for updates") { checkUpdates(force = true) }
-                if (updateUrl != null) {
-                    HualoTonalButton("Open release page") {
-                        updateUrl?.let { startSafely(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(it))) }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+            ) {
+                Column(
+                    Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            HualoCaption(device.uppercase())
+                            Text(
+                                if (coreInstalled) "Hualo is ready" else "Hualo Core is missing",
+                                style = MaterialTheme.typography.headlineMedium
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .size(58.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.primaryContainer,
+                                    RoundedCornerShape(16.dp)
+                                ),
+                            contentAlignment = androidx.compose.ui.Alignment.Center
+                        ) {
+                            HualoMark(32.dp)
+                        }
+                    }
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            if (coreInstalled) coreStatus else getString(R.string.core_missing),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    HualoCaption(getString(R.string.core_guidance))
+                    HualoPrimaryButton(getString(R.string.open_core_settings), coreInstalled) {
+                        openCoreSettings()
                     }
                 }
-                if (updateStatus.isNotBlank()) {
-                    HualoCaption(updateStatus)
+            }
+
+            HualoSectionTitle("Quick actions")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickTile(
+                    icon = Icons.Outlined.CloudQueue,
+                    title = "Messaging",
+                    subtitle = "Cloud push",
+                    modifier = Modifier.weight(1f)
+                ) { openCloudMessaging() }
+                QuickTile(
+                    icon = Icons.Outlined.BatteryChargingFull,
+                    title = "Battery",
+                    subtitle = "Optimization settings",
+                    modifier = Modifier.weight(1f)
+                ) { openBatterySettings() }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickTile(
+                    icon = Icons.Outlined.NotificationsNone,
+                    title = "Notifications",
+                    subtitle = "Relay inbox",
+                    modifier = Modifier.weight(1f)
+                ) {
+                    startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
+                }
+                QuickTile(
+                    icon = Icons.Outlined.Assessment,
+                    title = "Diagnostics",
+                    subtitle = "System info",
+                    modifier = Modifier.weight(1f)
+                ) { screen = "diagnostics" }
+            }
+
+            HualoSectionTitle("Notification relay")
+            HualoGroup {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HualoSwitchRow(
+                        title = getString(R.string.relay_enable),
+                        subtitle = if (relayEnabled) "Configured" else "Not configured",
+                        checked = relayEnabled,
+                        onCheckedChange = { toggleRelay(it) }
+                    )
+                    HualoTonalButton(getString(R.string.notification_center)) {
+                        startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
+                    }
                 }
             }
 
             HualoCaption(getString(R.string.footer_note))
+        }
+    }
+
+    @Composable
+    private fun QuickTile(
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        title: String,
+        subtitle: String,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit
+    ) {
+        Column(
+            modifier = modifier
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .clickable(onClick = onClick)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            HualoCaption(subtitle)
+        }
+    }
+
+    @Composable
+    private fun SettingsScreen() {
+        HualoPage(title = "Settings", onBack = { screen = "main" }) {
+            HualoSectionTitle("Relay")
+            HualoGroup {
+                HualoRow(
+                    icon = Icons.Outlined.SettingsEthernet,
+                    title = "Connection details",
+                    subtitle = "Server, token and TLS pin"
+                ) { screen = "connection" }
+                HualoDivider()
+                HualoRow(
+                    icon = Icons.Outlined.NotificationsNone,
+                    title = "Notification center",
+                    subtitle = "Relayed notifications"
+                ) {
+                    startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
+                }
+            }
+
+            HualoSectionTitle("Support")
+            HualoGroup {
+                HualoRow(
+                    icon = Icons.Outlined.Assessment,
+                    title = "Diagnostics",
+                    subtitle = "Hualo ${BuildConfig.VERSION_NAME} / Core ${coreInstalled}"
+                ) { screen = "diagnostics" }
+                HualoDivider()
+                HualoRow(
+                    icon = Icons.Outlined.Refresh,
+                    title = "Check for updates",
+                    subtitle = updateStatus.ifBlank { "Signed releases" }
+                ) { checkUpdates(force = true) }
+                HualoDivider()
+                HualoRow(
+                    icon = Icons.Outlined.Info,
+                    title = "App info",
+                    subtitle = "Hualo ${BuildConfig.VERSION_NAME}"
+                ) { openOwnAppInfo() }
+            }
+
+            HualoSectionTitle("About")
+            HualoGroup {
+                HualoRow(
+                    icon = Icons.Outlined.Article,
+                    title = "Release notes",
+                    subtitle = "GitHub releases"
+                ) { openReleaseNotes() }
+                HualoDivider()
+                HualoRow(
+                    icon = Icons.Outlined.Info,
+                    title = "Version",
+                    subtitle = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+                )
+            }
+            HualoCaption("FCM push runs through Hualo Core.")
+        }
+    }
+
+    @Composable
+    private fun ConnectionScreen() {
+        HualoPage(title = "Connection details", onBack = { screen = "settings" }) {
+            HualoSectionTitle("Relay server")
+            HualoGroup {
+                SelectionContainer {
+                    Text(
+                        relayInfo,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(18.dp)
+                    )
+                }
+            }
+            HualoTonalButton(getString(R.string.relay_copy)) { copyRelayToken() }
+            HualoTonalButton(getString(R.string.relay_copy_fingerprint)) { copyRelayFingerprint() }
+        }
+    }
+
+    @Composable
+    private fun DiagnosticsScreen() {
+        HualoPage(title = "Diagnostics", onBack = { screen = "settings" }) {
+            HualoSectionTitle("System info")
+            HualoGroup {
+                SelectionContainer {
+                    Text(
+                        diagnostics,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(18.dp)
+                    )
+                }
+            }
+            HualoTonalButton(getString(R.string.copy)) { copyDiagnostics() }
+            HualoTonalButton("Check for updates") { checkUpdates(force = true) }
+            if (updateUrl != null) {
+                HualoTonalButton("Open release page") {
+                    updateUrl?.let { startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+                }
+            }
+            if (updateStatus.isNotBlank()) HualoCaption(updateStatus)
         }
     }
 
@@ -223,6 +429,16 @@ class MainActivity : ComponentActivity() {
             appendLine("Relay URL: ${RelaySettings.url()}")
             append("Relay pin set: ${relaySettings.fingerprint().isNotBlank()}")
         }
+    }
+
+    private fun openOwnAppInfo() {
+        startSafely(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        )
+    }
+
+    private fun openReleaseNotes() {
+        startSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shadow-x78/hualo/releases")))
     }
 
     private fun openCoreSettings() {

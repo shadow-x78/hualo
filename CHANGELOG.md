@@ -2,6 +2,14 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.7.2] - 2026-12-08
+
+### Changed
+
+- Hualo, Hualo Core, Hualo Relay and Hualo Manager screens now follow the final mobile design: compact branded app bar, status pills, hero cards, quick-action tiles, grouped settings rows and the migration stepper.
+- Notification Center uses the grouped notification list with a top-bar Clear action.
+- Suite version is `0.7.2`; Core `252432045`; Bridge/Relay/Manager codes `9/9/5`.
+
 ## [v0.7.1] - 2026-12-08
 
 ### Added
@@ -114,6 +122,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.7.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.2
 [v0.7.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.1
 [v0.7.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.0
 [v0.6.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.6.1

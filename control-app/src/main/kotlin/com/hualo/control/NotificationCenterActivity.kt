@@ -17,11 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,10 +31,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoEmptyState
 import com.hualo.ui.HualoExpressiveTheme
-import com.hualo.ui.HualoPrimaryButton
-import com.hualo.ui.HualoTonalButton
+import com.hualo.ui.HualoGroup
+import com.hualo.ui.HualoPage
 
 class NotificationCenterActivity : ComponentActivity() {
     private val store by lazy { RelayNotificationStore(this) }
@@ -48,41 +45,35 @@ class NotificationCenterActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             HualoExpressiveTheme {
-                Column {
-                    androidx.compose.material3.Scaffold { inner ->
-                        Column(Modifier.padding(inner)) {
-                            Column(Modifier.padding(horizontal = 18.dp, vertical = 18.dp)) {
-                                Text(
-                                    getString(R.string.notification_center_title),
-                                    style = MaterialTheme.typography.headlineMedium
-                                )
-                                HualoCaption(getString(R.string.notification_center_hint))
-                                if (entries.isEmpty()) {
-                                    HualoEmptyState(getString(R.string.notification_center_empty))
-                                } else {
-                                    HualoTonalButton(getString(R.string.notification_center_clear)) {
-                                        store.clear()
-                                        refresh()
-                                    }
-                                }
-                            }
-                            LazyColumn(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                    start = 16.dp, end = 16.dp, bottom = 24.dp
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(entries) { entry ->
-                                    NotificationCard(entry)
-                                }
-                            }
-                        }
+                NotificationScreen()
+            }
+        }
+        refresh()
+    }
+
+    @Composable
+    private fun NotificationScreen() {
+        HualoPage(
+            title = "Notifications",
+            onBack = { finish() },
+            actionText = if (entries.isNotEmpty()) "Clear" else null,
+            onAction = {
+                store.clear()
+                refresh()
+            }
+        ) {
+            if (entries.isEmpty()) {
+                HualoEmptyState(getString(R.string.notification_center_empty))
+                HualoCaption(getString(R.string.notification_center_hint))
+            } else {
+                HualoGroup {
+                    entries.forEachIndexed { index, entry ->
+                        if (index > 0) HualoDivider()
+                        NotificationRow(entry)
                     }
                 }
             }
         }
-        refresh()
     }
 
     override fun onResume() {
@@ -95,54 +86,48 @@ class NotificationCenterActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun NotificationCard(entry: RelayNotificationStore.Entry) {
+    private fun NotificationRow(entry: RelayNotificationStore.Entry) {
         val note = entry.notification
-        Card(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { openPackage(note.packageName) },
-            shape = MaterialTheme.shapes.largeIncreased,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+                .clickable { openPackage(note.packageName) }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                val icon = decode(note.smallIconBase64) ?: appIcon(note.packageName)
-                if (icon != null) {
-                    Image(
-                        bitmap = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(44.dp),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(note.appLabel, style = MaterialTheme.typography.labelLarge)
+            val icon = decode(note.smallIconBase64) ?: appIcon(note.packageName)
+            if (icon != null) {
+                Image(
+                    bitmap = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    note.appLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(note.title, style = MaterialTheme.typography.bodyLarge)
+                if (note.body.isNotBlank()) {
                     Text(
-                        note.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                    if (note.body.isNotBlank()) {
-                        Text(
-                            note.body,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                    HualoCaption(
-                        DateUtils.getRelativeTimeSpanString(
-                            entry.receivedAt,
-                            System.currentTimeMillis(),
-                            DateUtils.MINUTE_IN_MILLIS
-                        ).toString()
+                        note.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
+            Text(
+                DateUtils.getRelativeTimeSpanString(
+                    entry.receivedAt,
+                    System.currentTimeMillis(),
+                    DateUtils.MINUTE_IN_MILLIS
+                ).toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 
