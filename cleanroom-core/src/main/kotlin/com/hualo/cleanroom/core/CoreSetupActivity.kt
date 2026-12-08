@@ -44,7 +44,8 @@ import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoField
 import com.hualo.ui.HualoGroup
-import com.hualo.ui.HualoMark
+import com.hualo.ui.HualoLogo
+import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
 import com.hualo.ui.HualoRow
@@ -214,7 +215,7 @@ class CoreSetupActivity : ComponentActivity() {
             batteryExempt = isIgnoringBatteryOptimizations()
         }
 
-        HualoPage(title = "Hualo Core", statusText = "Active") {
+        HualoPage(title = "Hualo Core", logoRole = HualoRole.CORE, statusText = "Active") {
             Box(
                 Modifier
                     .fillMaxWidth()

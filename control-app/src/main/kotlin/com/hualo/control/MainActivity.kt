@@ -48,6 +48,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.hualo.gmscore.GmsCoreMode
@@ -56,7 +58,8 @@ import com.hualo.ui.HualoCaption
 import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoGroup
-import com.hualo.ui.HualoMark
+import com.hualo.ui.HualoLogo
+import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
 import com.hualo.ui.HualoRow
@@ -133,7 +136,7 @@ class MainActivity : ComponentActivity() {
                                 ),
                             contentAlignment = androidx.compose.ui.Alignment.Center
                         ) {
-                            HualoMark(32.dp)
+                            HualoLogo(HualoRole.BRIDGE, 32.dp)
                         }
                     }
                     Row(
@@ -162,13 +165,13 @@ class MainActivity : ComponentActivity() {
             HualoSectionTitle("Quick actions")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickTile(
-                    icon = Icons.Outlined.CloudQueue,
+                    icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_cloud),
                     title = "Messaging",
                     subtitle = "Cloud push",
                     modifier = Modifier.weight(1f)
                 ) { openCloudMessaging() }
                 QuickTile(
-                    icon = Icons.Outlined.BatteryChargingFull,
+                    icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_battery),
                     title = "Battery",
                     subtitle = "Optimization settings",
                     modifier = Modifier.weight(1f)
@@ -176,7 +179,7 @@ class MainActivity : ComponentActivity() {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickTile(
-                    icon = Icons.Outlined.NotificationsNone,
+                    icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_notifications),
                     title = "Notifications",
                     subtitle = "Relay inbox",
                     modifier = Modifier.weight(1f)
@@ -184,7 +187,7 @@ class MainActivity : ComponentActivity() {
                     startActivity(Intent(this@MainActivity, NotificationCenterActivity::class.java))
                 }
                 QuickTile(
-                    icon = Icons.Outlined.Assessment,
+                    icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_info),
                     title = "Diagnostics",
                     subtitle = "System info",
                     modifier = Modifier.weight(1f)
@@ -212,7 +215,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun QuickTile(
-        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        icon: Painter,
         title: String,
         subtitle: String,
         modifier: Modifier = Modifier,
@@ -226,7 +229,7 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
-                icon,
+                painter = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)

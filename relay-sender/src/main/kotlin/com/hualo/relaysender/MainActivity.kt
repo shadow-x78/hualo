@@ -40,6 +40,7 @@ import com.hualo.ui.HualoCaption
 import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoField
 import com.hualo.ui.HualoGroup
+import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
 import com.hualo.ui.HualoRow
@@ -130,6 +131,7 @@ class MainActivity : ComponentActivity() {
 
         HualoPage(
             title = "Hualo Relay",
+            logoRole = HualoRole.RELAY,
             statusText = if (configured) "Configured" else "Not configured",
             statusColor = if (configured) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.tertiary

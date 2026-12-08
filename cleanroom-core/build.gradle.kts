@@ -21,8 +21,8 @@ android {
         applicationId = "com.google.android.gms"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 29
-        versionCode = 252_432_045
-        versionName = "0.7.2"
+        versionCode = 252_432_046
+        versionName = "0.7.3"
     }
 
     buildFeatures {

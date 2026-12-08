@@ -46,7 +46,8 @@ import com.hualo.ui.HualoCaption
 import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoGroup
-import com.hualo.ui.HualoMark
+import com.hualo.ui.HualoLogo
+import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
 import com.hualo.ui.HualoRow
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        HualoPage(title = "Hualo Manager", statusText = "Installed") {
+        HualoPage(title = "Hualo Manager", logoRole = HualoRole.MANAGER, statusText = "Installed") {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -183,7 +184,7 @@ class MainActivity : ComponentActivity() {
                                 .size(40.dp)
                                 .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
                             contentAlignment = androidx.compose.ui.Alignment.Center
-                        ) { HualoMark(24.dp) }
+                                ) { HualoLogo(roleFor(app.packageName), 26.dp) }
                         Column(Modifier.weight(1f)) {
                             Text(app.name, style = MaterialTheme.typography.bodyLarge)
                             HualoCaption(app.packageName)
@@ -199,10 +200,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun roleFor(packageName: String): HualoRole = when (packageName) {
+        PACKAGE_GMS -> HualoRole.CORE
+        PACKAGE_STORE -> HualoRole.STORE
+        PACKAGE_RELAY -> HualoRole.RELAY
+        packageName -> HualoRole.MANAGER
+        else -> HualoRole.BRIDGE
+    }
+
     @Composable
     private fun MigrationScreen() {
         HualoPage(
             title = "Hualo Manager",
+            logoRole = HualoRole.MANAGER,
             statusText = "Action needed",
             statusColor = MaterialTheme.colorScheme.tertiary
         ) {
@@ -324,8 +334,12 @@ class MainActivity : ComponentActivity() {
                 null
             }
             runOnUiThread {
-                release = info
-                releaseStatus = if (info == null) "Could not read the latest release" else "Release verified list loaded"
+                release = if (info != null && VersionTag.isNewer(info.tag, BuildConfig.VERSION_NAME)) info else null
+                releaseStatus = when {
+                    info == null -> "Could not read the latest release"
+                    release == null -> "Hualo is up to date (${BuildConfig.VERSION_NAME})"
+                    else -> "Update available: ${info.tag}"
+                }
             }
         }, "hualo-release-check").start()
     }

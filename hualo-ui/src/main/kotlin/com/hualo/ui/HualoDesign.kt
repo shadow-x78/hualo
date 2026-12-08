@@ -1,6 +1,7 @@
 package com.hualo.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +40,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+enum class HualoRole {
+    BRIDGE, CORE, STORE, RELAY, MANAGER
+}
+
+@Composable
+fun HualoLogo(role: HualoRole, size: Dp = 28.dp) {
+    val res = when (role) {
+        HualoRole.BRIDGE -> R.drawable.hualo_bridge
+        HualoRole.CORE -> R.drawable.hualo_core
+        HualoRole.STORE -> R.drawable.hualo_store
+        HualoRole.RELAY -> R.drawable.hualo_relay
+        HualoRole.MANAGER -> R.drawable.hualo_manager
+    }
+    Image(
+        painter = painterResource(res),
+        contentDescription = null,
+        modifier = Modifier.size(size),
+        contentScale = ContentScale.Fit
+    )
+}
 
 @Composable
 fun HualoMark(size: Dp = 28.dp, color: Color = MaterialTheme.colorScheme.primary) {
@@ -87,6 +111,7 @@ fun HualoStatusPill(
 @Composable
 fun HualoAppBar(
     title: String,
+    logoRole: HualoRole = HualoRole.BRIDGE,
     statusText: String? = null,
     statusColor: Color = MaterialTheme.colorScheme.primary,
     onBack: (() -> Unit)? = null,
@@ -106,7 +131,7 @@ fun HualoAppBar(
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
             }
         }
-        HualoMark(28.dp)
+        HualoLogo(logoRole, 30.dp)
         Spacer(Modifier.width(10.dp))
         Text(
             title,
@@ -129,6 +154,7 @@ fun HualoAppBar(
 @Composable
 fun HualoPage(
     title: String,
+    logoRole: HualoRole = HualoRole.BRIDGE,
     statusText: String? = null,
     statusColor: Color = MaterialTheme.colorScheme.primary,
     onBack: (() -> Unit)? = null,
@@ -142,6 +168,7 @@ fun HualoPage(
         topBar = {
             HualoAppBar(
                 title = title,
+                logoRole = logoRole,
                 statusText = statusText,
                 statusColor = statusColor,
                 onBack = onBack,
