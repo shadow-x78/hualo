@@ -227,6 +227,7 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [SECURITY MODEL](docs/security.md) | Trust boundaries, secrets and logging rules |
 | [HUALO MANAGER](docs/hualo-manager.md) | Install, update, migration and relay shortcuts |
 | [UPDATE](docs/update.md) | Signed update check and install rules |
+| [NOTIFICATION RECOVERY](docs/notification-recovery.md) | Diagnose stale tokens after a Core reinstall |
 
 <a id="contributing"></a>
 ## Privacy

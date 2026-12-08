@@ -233,6 +233,7 @@ hualo/
 | [SECURITY MODEL](docs/security.md) | حدود الثقة والأسرار وقواعد السجل |
 | [HUALO MANAGER](docs/hualo-manager.md) | التثبيت والتحديث والترحيل واختصارات relay |
 | [UPDATE](docs/update.md) | فحص التحديث الموقّع وقواعد التثبيت |
+| [NOTIFICATION RECOVERY](docs/notification-recovery.md) | تشخيص التوكنات القديمة بعد إعادة تثبيت Core |
 
 <a id="المساهمة"></a>
 ## الخصوصية

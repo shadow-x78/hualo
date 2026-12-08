@@ -1,0 +1,24 @@
+Device: Huawei PPA-LX2
+Date: 2026-12-08
+Core: 0.7.0 signed, foreground, "Cloud messaging connected"
+
+Battery sample:
+- Battery level at inspection: 90-91%
+- Screen on: 12m 50s (1.0%)
+- Estimated capacity: 5000 mAh
+- Computed drain: 72.2 mAh
+- Actual drain: 450-500 mAh
+- Core UID u0a556: 0.0400 mAh total
+- Core wake locks: none; only a system dexopt wake lock was present
+- Next CoreReconnectReceiver alarm: +1h59m (two-hour safety interval)
+
+Notification sample:
+- Revenge 356.11 initialized Firebase but produced no token registration request.
+- No HualoCoreDelivery lines followed.
+- Core MCS notification reports connected.
+- This matches a stale FCM token after the signed migration identity reset.
+
+Conclusion:
+- Hualo Core does not hold a wake lock and contributes 0.04 mAh in the sample.
+- The 450-500 mAh drain is outside Hualo Core and needs owner-level battery stats if it persists.
+- Notifications require a one-time app-side token refresh; the core cannot rewrite another app's private token store.
