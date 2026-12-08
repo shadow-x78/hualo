@@ -2,6 +2,14 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.7.0] - 2026-12-08
+
+### Changed
+
+- Applied the new Hualo app-family artwork to Bridge, Core, Store, Relay and Manager launchers, adaptive icons and notification mark.
+- Store is `40.2.28-hualo` (`versionCode` 84022638); suite is `0.7.0` with Core `252432043` and Bridge/Relay/Manager codes `7/7/3`.
+- Updated the GitHub banner, social image and app-family artwork.
+
 ## [v0.6.1] - 2026-12-07
 
 ### Changed
@@ -95,6 +103,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.7.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.0
 [v0.6.1]: https://github.com/shadow-x78/hualo/releases/tag/v0.6.1
 [v0.6.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.6.0
 [v0.4.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.4.2

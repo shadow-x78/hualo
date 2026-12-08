@@ -21,8 +21,8 @@ android {
         applicationId = "com.hualo.relaysender"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 6
-        versionName = "0.6.1"
+        versionCode = 7
+        versionName = "0.7.0"
     }
 
     buildFeatures {
