@@ -24,7 +24,7 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0"
-      - uses: gradle/actions@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d/setup-gradle # v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
       - name: Tests
         run: ./gradlew :cleanroom-fcm:test :core-contracts:test :relay-protocol:test :relay-tls:test :cleanroom-core:testDebugUnitTest --console=plain
       - name: Build and lint
@@ -47,7 +47,7 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0"
-      - uses: gradle/actions@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d/setup-gradle # v4
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
       - name: Restore release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.HUALO_KEYSTORE_BASE64 }}
