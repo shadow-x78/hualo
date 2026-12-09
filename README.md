@@ -134,6 +134,7 @@ python3 tools/audit-dependencies.py
 - **Notification Center:** shows relayed notifications with the original title, body, icon, color and channel.
 - **Signature-checking apps:** patch the app's own local check, run it on a real GMS device with the relay, or use the browser GMS Gateway.
 - **HMS apps:** Huawei Push Kit delivers their notifications natively; Hualo does not proxy HMS.
+- **Google Maps:** the native app needs the Google-signed Maps SDK and GServices; it shows a blank map with Hualo Core. Use `maps.google.com`, Petal Maps/HERE, or a real GMS device. See [the analysis](docs/google-maps-analysis.md).
 
 <a id="architecture"></a>
 ## Architecture
@@ -229,6 +230,7 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [UPDATE](docs/update.md) | Signed update check and install rules |
 | [NOTIFICATION RECOVERY](docs/notification-recovery.md) | Diagnose stale tokens after a Core reinstall |
 | [DESIGN PARITY](docs/design-parity-v0.9.0.md) | FigCraft v2 tokens, screens, icons and state coverage |
+| [GOOGLE MAPS](docs/google-maps-analysis.md) | Why native Maps shows a blank canvas and what to use instead |
 
 <a id="contributing"></a>
 ## Privacy

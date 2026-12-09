@@ -140,6 +140,7 @@ python3 tools/audit-dependencies.py
 - **Notification Center:** يعرض الإشعارات الممررة بالعنوان والنص والأيقونة واللون والقناة الأصلية.
 - **تطبيقات فحص التوقيع:** patch لفحص التطبيق المحلي، أو تشغيله على جهاز GMS مع relay، أو GMS Gateway في المتصفح.
 - **تطبيقات HMS:** تستقبل من Huawei Push Kit مباشرة، وHualo لا يمرر HMS.
+- **Google Maps:** التطبيق الأصلي يحتاج Maps SDK الموقّع من Google وGServices؛ مع Hualo Core تظهر الخريطة فارغة. استخدم `maps.google.com` أو Petal Maps/HERE أو جهاز GMS حقيقي. راجع [التحليل](docs/google-maps-analysis.md).
 
 <a id="المعمارية"></a>
 ## المعمارية
@@ -235,6 +236,7 @@ hualo/
 | [UPDATE](docs/update.md) | فحص التحديث الموقّع وقواعد التثبيت |
 | [NOTIFICATION RECOVERY](docs/notification-recovery.md) | تشخيص التوكنات القديمة بعد إعادة تثبيت Core |
 | [DESIGN PARITY](docs/design-parity-v0.9.0.md) | رموز FigCraft v2 والشاشات والأيقونات وتغطية الحالات |
+| [GOOGLE MAPS](docs/google-maps-analysis.md) | لماذا تظهر خريطة Google فارغة وما البديل |
 
 <a id="المساهمة"></a>
 ## الخصوصية

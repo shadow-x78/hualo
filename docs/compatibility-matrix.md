@@ -64,7 +64,8 @@
 | HMS Push Kit delivery | Per-app only | The target app must integrate HMS; no transparent FCM relay. |
 | Apps that verify the Google signature | Unsupported | Logs show `GooglePlayServicesUtil: ... signature is invalid`; no unsigned core can satisfy this. |
 | Play Integrity / SafetyNet | Unsupported | Not forged or bypassed. |
-| Google Sign-In, Maps, Billing | Not verified / out of scope | Hualo does not claim these APIs. |
+| Google Maps (native) | Unsupported | Maps 26.49 opens with a blank canvas. The Maps process asks for the missing `com.google.settings` GServices provider and expects the Google-signed Maps SDK. See [google-maps-analysis.md](google-maps-analysis.md). |
+| Google Sign-In, Billing | Not verified / out of scope | Hualo does not claim these APIs. |
 
 ## Target device
 
@@ -98,6 +99,7 @@ The core reported `Unregistered apps: None` and a connected Cloud Messaging sess
 | Package / class | Observation | Result |
 | --- | --- | --- |
 | Apps enforcing GMS signature | `signature is invalid`, `SERVICE_INVALID`, `Invalid GmsCore APK` | Unsupported without privilege or per-app patching. |
+| Google Maps (native) | `Failed to find provider info for com.google.settings`; blank map canvas | Unsupported; use the browser or a native GMS device. See [google-maps-analysis.md](google-maps-analysis.md). |
 | Apps with cached tokens from a previous core | Did not request a new token immediately | May require Firebase state refresh or app reinstall. |
 | Outlook, Cisco, GitHub, OneDrive, TeraBox | Registered with the earlier microG build; not all re-registered after the core switch | Cached-token migration, not a transport failure. |
 | Telegram | Did not appear in the registration list | Uses its own push or did not request FCM in this run. |

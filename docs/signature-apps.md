@@ -24,6 +24,7 @@ Android gives no user-space app a way to pass a Google certificate check. This m
 | Revenge | `app.revenge` | No signature rejection observed; Firebase FCM works through Hualo Core | 2026-12-06: live Discord messages delivered, `MESSAGE_CREATE` notification posted | Local execution (current) |
 | Brave, Call of Duty, Moodle, Windows App, Sahm, EnhanceFox | see `compatibility-matrix.md` | Registered without a signature failure in the final source-fork run | Historical run, not re-tested on the clean-room build | Local execution; re-test per app |
 | Cisco IM / Jabber | `com.cisco.im` | Reports the Play Services signature as invalid once a Play Store package exists | Historical observation; not re-tested on the clean-room build | Per-app patch (`docs/signature-patch.md`) or GMS Gateway (`docs/gms-gateway.md`) |
+| Google Maps (native) | `com.google.android.apps.maps` | Maps 26.49 opens but the map canvas is blank; it queries the missing `com.google.settings` provider and expects the Google-signed Maps SDK | 2026-12-09 on PPA-LX2, Core 0.9.0 | Browser Maps, Petal/HERE, or a real GMS device; see `google-maps-analysis.md` |
 | Apps requiring Play Integrity verdicts | varies | Server-side attestation cannot be produced by an unsigned core | Repeated observation across apps | Run on real GMS hardware; relay notifications to the Huawei device |
 
 ## Rules
