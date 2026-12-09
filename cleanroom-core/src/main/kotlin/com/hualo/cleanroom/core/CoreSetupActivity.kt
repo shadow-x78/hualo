@@ -14,44 +14,43 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.CloudQueue
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoCard
+import com.hualo.ui.HualoChipKind
+import com.hualo.ui.HualoChipState
 import com.hualo.ui.HualoDivider
+import com.hualo.ui.HualoDialog
 import com.hualo.ui.HualoExpressiveTheme
 import com.hualo.ui.HualoField
-import com.hualo.ui.HualoGroup
 import com.hualo.ui.HualoLogo
-import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoPage
 import com.hualo.ui.HualoPrimaryButton
+import com.hualo.ui.HualoRole
 import com.hualo.ui.HualoRow
-import com.hualo.ui.HualoSectionTitle
-import com.hualo.ui.HualoStatusPill
+import com.hualo.ui.HualoSection
+import com.hualo.ui.HualoText
 import com.hualo.ui.HualoTonalButton
+import com.hualo.ui.LocalHualoColors
 
 class CoreSetupActivity : ComponentActivity() {
     private var batteryExempt by mutableStateOf(false)
@@ -93,25 +92,17 @@ class CoreSetupActivity : ComponentActivity() {
                     BackupDialogContent(dialog)
                 }
                 pendingImport?.let { identity ->
-                    AlertDialog(
+                    HualoDialog(
                         onDismissRequest = { pendingImport = null },
-                        title = { Text("Replace check-in identity?") },
-                        text = {
-                            Text(
-                                "An identity already exists. Importing this backup replaces it and " +
-                                    "restarts push registration for every app."
-                            )
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                CoreStore(this).save(identity)
-                                pendingImport = null
-                                restartCore()
-                                toast("Identity imported")
-                            }) { Text("Replace") }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
+                        title = "Replace check-in identity?",
+                        body = "An identity already exists. Importing this backup replaces it and " +
+                            "restarts push registration for every app.",
+                        confirmLabel = "Replace",
+                        onConfirm = {
+                            CoreStore(this).save(identity)
+                            pendingImport = null
+                            restartCore()
+                            toast("Identity imported")
                         }
                     )
                 }
@@ -122,52 +113,42 @@ class CoreSetupActivity : ComponentActivity() {
     @Composable
     private fun BackupDialogContent(dialog: BackupDialog) {
         val exporting = dialog is BackupDialog.Export
-        AlertDialog(
+        HualoDialog(
             onDismissRequest = {
                 backupDialog = null
                 passphrase = ""
             },
-            title = { Text(if (exporting) "Export check-in identity" else "Import check-in identity") },
-            text = {
-                androidx.compose.foundation.layout.Column {
-                    HualoCaption(
-                        if (exporting) {
-                            "Choose a passphrase of at least 8 characters. The file contains the " +
-                                "server-issued check-in identity; keep it private."
-                        } else {
-                            "Enter the passphrase used when the backup was created."
-                        }
-                    )
-                    HualoField(
-                        value = passphrase,
-                        label = "Passphrase",
-                        onValueChange = { passphrase = it },
-                        secret = true
-                    )
-                }
+            title = if (exporting) "Export check-in identity" else "Import check-in identity",
+            body = if (exporting) {
+                "Choose a passphrase of at least 8 characters. The file contains the " +
+                    "server-issued check-in identity; keep it private."
+            } else {
+                "Enter the passphrase used when the backup was created."
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (passphrase.length < 8) {
-                        toast("Passphrase must be at least 8 characters")
-                        return@TextButton
-                    }
+            confirmLabel = if (exporting) "Export" else "Import",
+            onConfirm = {
+                if (passphrase.length < 8) {
+                    toast("Passphrase must be at least 8 characters")
+                } else {
                     when (dialog) {
                         is BackupDialog.Export -> exportIdentity(dialog.uri)
                         is BackupDialog.Import -> importIdentity(dialog.uri)
                     }
-                }) { Text(if (exporting) "Export" else "Import") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    backupDialog = null
-                    passphrase = ""
-                }) { Text("Cancel") }
+                }
             }
-        )
+        ) {
+            HualoField(
+                value = passphrase,
+                label = "Passphrase",
+                onValueChange = { passphrase = it },
+                modifier = Modifier.width(272.dp),
+                secret = true,
+                labelBackground = LocalHualoColors.current.dialog
+            )
+        }
     }
 
-    private fun exportIdentity(uri: android.net.Uri) {
+    private fun exportIdentity(uri: Uri) {
         val identity = CoreStore(this).load()
         if (identity == null) {
             toast("No check-in identity to export")
@@ -185,7 +166,7 @@ class CoreSetupActivity : ComponentActivity() {
         }
     }
 
-    private fun importIdentity(uri: android.net.Uri) {
+    private fun importIdentity(uri: Uri) {
         try {
             val bytes = readBounded(uri)
             if (bytes == null) {
@@ -208,7 +189,7 @@ class CoreSetupActivity : ComponentActivity() {
         }
     }
 
-    private fun readBounded(uri: android.net.Uri): ByteArray? {
+    private fun readBounded(uri: Uri): ByteArray? {
         val limit = 64 * 1024
         contentResolver.openInputStream(uri)?.use { input ->
             val output = java.io.ByteArrayOutputStream()
@@ -236,86 +217,117 @@ class CoreSetupActivity : ComponentActivity() {
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
             batteryExempt = isIgnoringBatteryOptimizations()
         }
+        val colors = LocalHualoColors.current
 
-        HualoPage(title = "Hualo Core", logoRole = HualoRole.CORE, statusText = "Active") {
+        HualoPage(
+            title = "Hualo Core",
+            logoRole = HualoRole.CORE,
+            chip = HualoChipState(HualoChipKind.Success, "Active")
+        ) {
             Box(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(20.dp))
+                    .height(124.dp)
+                    .background(colors.card, RoundedCornerShape(20.dp))
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                contentAlignment = Alignment.TopStart
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
-                                .size(52.dp)
-                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)),
+                                .size(36.dp)
+                                .background(colors.successContainer, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                Icons.Outlined.CheckCircle,
+                                painter = painterResource(com.hualo.ui.R.drawable.ic_hualo_check),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(26.dp)
+                                tint = colors.primary,
+                                modifier = Modifier.size(width = 14.dp, height = 10.414.dp)
                             )
                         }
-                        Column {
-                            Text("Core is active", style = MaterialTheme.typography.headlineMedium)
-                            HualoCaption("Runs as a normal user app, without root or system modification.")
-                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                        "Core is active",
+                        style = HualoText.hero,
+                        color = colors.onSurface,
+                        modifier = Modifier.height(30.dp)
+                    )
                     }
-                    HualoCaption("Hualo Core $versionLabel")
+                    Text(
+                        "Runs as a normal user app, without root or system modification.",
+                        style = HualoText.body,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.height(40.dp)
+                    )
+                    Text(
+                        "Hualo Core $versionLabel",
+                        style = HualoText.mono,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.height(16.dp)
+                    )
                 }
             }
 
-            HualoSectionTitle("System checks")
-            HualoGroup {
-                HualoRow(
-                    icon = Icons.Outlined.CloudQueue,
-                    title = "Cloud Messaging",
-                    trailingContent = { HualoStatusPill("Active") }
-                )
-                HualoDivider()
-                HualoRow(
-                    icon = Icons.Outlined.Security,
-                    title = "Device registration",
-                    trailingContent = { HualoStatusPill("Active") }
-                )
-                HualoDivider()
-                HualoRow(
-                    icon = Icons.Outlined.BatteryChargingFull,
-                    title = "Battery optimization",
-                    trailingContent = {
-                        HualoStatusPill(
-                            if (batteryExempt) "Doze exempt" else "Needs attention",
-                            if (batteryExempt) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.tertiary
-                        )
-                    }
-                )
+            HualoSection("System checks") {
+                HualoCard {
+                    HualoRow(
+                        title = "Cloud Messaging",
+                        icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_cloud),
+                        iconSize = 18.dp,
+                        height = 44.dp,
+                        trailing = { com.hualo.ui.HualoChip(HualoChipKind.Success, "Active") }
+                    )
+                    HualoDivider()
+                    HualoRow(
+                        title = "Device registration",
+                        icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_shield),
+                        iconSize = 18.dp,
+                        height = 44.dp,
+                        trailing = { com.hualo.ui.HualoChip(HualoChipKind.Success, "Active") }
+                    )
+                    HualoDivider()
+                    HualoRow(
+                        title = "Battery optimization",
+                        icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_battery),
+                        iconSize = 18.dp,
+                        height = 44.dp,
+                        trailing = {
+                            com.hualo.ui.HualoChip(
+                                if (batteryExempt) HualoChipKind.Success else HualoChipKind.Warning,
+                                if (batteryExempt) "Doze exempt" else "Needs attention"
+                            )
+                        }
+                    )
+                }
             }
 
-            HualoPrimaryButton("Disable battery optimization") { requestBatteryExemption() }
-            HualoTonalButton("App settings and auto-start") { openAppSettings() }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HualoPrimaryButton("Disable battery optimization") { requestBatteryExemption() }
+                HualoTonalButton("App settings and auto-start") { openAppSettings() }
+            }
 
-            HualoCaption("Doze exemption is separate from Huawei app launch control.")
-
-            HualoSectionTitle("Identity backup")
-            HualoCaption("Back up the check-in identity before uninstalling.")
-            HualoGroup {
-                HualoRow(
-                    icon = Icons.Outlined.Upload,
-                    title = "Export identity",
-                    onClick = { createBackup.launch("hualo-identity.huid") }
+            HualoSection("Identity backup") {
+                HualoCaption(
+                    "Back up the check-in identity before uninstalling.",
+                    modifier = Modifier.height(20.dp)
                 )
-                HualoDivider()
-                HualoRow(
-                    icon = Icons.Outlined.Download,
-                    title = "Import identity",
-                    onClick = { openBackup.launch(arrayOf("application/octet-stream", "*/*")) }
-                )
+                HualoCard {
+                    HualoRow(
+                        title = "Export identity",
+                        icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_upload),
+                        height = 44.dp,
+                        onClick = { createBackup.launch("hualo-identity.huid") }
+                    )
+                    HualoDivider()
+                    HualoRow(
+                        title = "Import identity",
+                        icon = painterResource(com.hualo.ui.R.drawable.ic_hualo_download),
+                        height = 44.dp,
+                        onClick = { openBackup.launch(arrayOf("application/octet-stream", "*/*")) }
+                    )
+                }
             }
         }
     }

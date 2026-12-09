@@ -38,5 +38,6 @@
     <string name="diagnostics_title">Diagnostics</string>
     <string name="copy">Copy</string>
     <string name="copied">Diagnostics copied to clipboard.</string>
+    <string name="copied_generic">Copied</string>
     <string name="footer_note">FCM push runs through Hualo Core. Apps that verify the Google signature or require Play Integrity remain unsupported without a privileged ROM integration.</string>
 </resources>

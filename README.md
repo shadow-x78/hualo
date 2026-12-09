@@ -8,7 +8,7 @@
 
 GMS/FCM compatibility for Huawei devices without Google Mobile Services.
 
-[![Version](https://img.shields.io/badge/version-0.8.0-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-2563eb?style=for-the-badge&logo=semver)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-dc2626?style=for-the-badge&logo=gnu)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-10%2B-16a34a?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7f52ff?style=for-the-badge&logo=kotlin)
@@ -228,6 +228,7 @@ The guides are kept in [`docs/`](docs/) and versioned with the source.
 | [HUALO MANAGER](docs/hualo-manager.md) | Install, update, migration and relay shortcuts |
 | [UPDATE](docs/update.md) | Signed update check and install rules |
 | [NOTIFICATION RECOVERY](docs/notification-recovery.md) | Diagnose stale tokens after a Core reinstall |
+| [DESIGN PARITY](docs/design-parity-v0.9.0.md) | FigCraft v2 tokens, screens, icons and state coverage |
 
 <a id="contributing"></a>
 ## Privacy

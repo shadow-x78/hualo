@@ -5,20 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Bundle
-import android.text.format.DateUtils
 import android.util.Base64
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,15 +19,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.clickable
-import com.hualo.ui.HualoCaption
+import com.hualo.ui.HualoCard
 import com.hualo.ui.HualoDivider
 import com.hualo.ui.HualoEmptyState
 import com.hualo.ui.HualoExpressiveTheme
-import com.hualo.ui.HualoGroup
+import com.hualo.ui.HualoNotificationRow
 import com.hualo.ui.HualoPage
+import com.hualo.ui.HualoText
+import com.hualo.ui.LocalHualoColors
+import com.hualo.ui.hualoRoleForPackage
 
 class NotificationCenterActivity : ComponentActivity() {
     private val store by lazy { RelayNotificationStore(this) }
@@ -53,23 +46,65 @@ class NotificationCenterActivity : ComponentActivity() {
 
     @Composable
     private fun NotificationScreen() {
-        HualoPage(
-            title = "Notifications",
-            onBack = { finish() },
-            actionText = if (entries.isNotEmpty()) "Clear" else null,
-            onAction = {
-                store.clear()
-                refresh()
+        val colors = LocalHualoColors.current
+        val clearAction: (@Composable () -> Unit)? = if (entries.isNotEmpty()) {
+            {
+                Text(
+                    "Clear",
+                    style = HualoText.label,
+                    color = colors.primary,
+                    modifier = Modifier
+                        .clickable {
+                            store.clear()
+                            refresh()
+                        }
+                        .padding(horizontal = 4.dp)
+                )
             }
-        ) {
-            if (entries.isEmpty()) {
-                HualoEmptyState(getString(R.string.notification_center_empty))
-                HualoCaption(getString(R.string.notification_center_hint))
-            } else {
-                HualoGroup {
+        } else {
+            null
+        }
+
+        if (entries.isEmpty()) {
+            HualoPage(
+                title = "Notifications",
+                onBack = { finish() },
+                horizontalPadding = 20.dp,
+                scrollable = false
+            ) {
+                HualoEmptyState(
+                    title = "No relayed notifications",
+                    body = "Notifications from your paired GMS device will appear here."
+                )
+            }
+        } else {
+            HualoPage(
+                title = "Notifications",
+                onBack = { finish() },
+                action = clearAction,
+                horizontalPadding = 16.dp,
+                contentGap = 12.dp
+            ) {
+                HualoCard(padding = 16.dp) {
                     entries.forEachIndexed { index, entry ->
                         if (index > 0) HualoDivider()
-                        NotificationRow(entry)
+                        val note = entry.notification
+                        val role = hualoRoleForPackage(note.packageName)
+                        val icon = if (role == null) {
+                            decode(note.smallIconBase64) ?: appIcon(note.packageName)
+                        } else {
+                            null
+                        }
+                        HualoNotificationRow(
+                            appLabel = note.appLabel,
+                            time = relativeTime(entry.receivedAt),
+                            title = note.title,
+                            body = note.body,
+                            role = role,
+                            icon = icon
+                        ) {
+                            openPackage(note.packageName)
+                        }
                     }
                 }
             }
@@ -85,49 +120,13 @@ class NotificationCenterActivity : ComponentActivity() {
         entries = store.entries()
     }
 
-    @Composable
-    private fun NotificationRow(entry: RelayNotificationStore.Entry) {
-        val note = entry.notification
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { openPackage(note.packageName) }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            val icon = decode(note.smallIconBase64) ?: appIcon(note.packageName)
-            if (icon != null) {
-                Image(
-                    bitmap = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp),
-                    contentScale = ContentScale.Crop
-                )
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    note.appLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(note.title, style = MaterialTheme.typography.bodyLarge)
-                if (note.body.isNotBlank()) {
-                    Text(
-                        note.body,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            Text(
-                DateUtils.getRelativeTimeSpanString(
-                    entry.receivedAt,
-                    System.currentTimeMillis(),
-                    DateUtils.MINUTE_IN_MILLIS
-                ).toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+    private fun relativeTime(receivedAt: Long): String {
+        val minutes = ((System.currentTimeMillis() - receivedAt) / 60_000L).coerceAtLeast(0L)
+        return when {
+            minutes < 1L -> "just now"
+            minutes < 60L -> "$minutes min ago"
+            minutes < 1_440L -> "${minutes / 60L} hr ago"
+            else -> "${minutes / 1_440L} days ago"
         }
     }
 
@@ -155,9 +154,9 @@ class NotificationCenterActivity : ComponentActivity() {
     private fun appIcon(packageName: String): ImageBitmap? {
         val drawable = runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
             ?: return null
-        val bitmap = Bitmap.createBitmap(44, 44, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, 44, 44)
+        drawable.setBounds(0, 0, 40, 40)
         drawable.draw(canvas)
         return bitmap.asImageBitmap()
     }

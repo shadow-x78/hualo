@@ -38,5 +38,6 @@
     <string name="diagnostics_title">التشخيص</string>
     <string name="copy">نسخ</string>
     <string name="copied">تم نسخ التشخيصات إلى الحافظة.</string>
+    <string name="copied_generic">تم النسخ</string>
     <string name="footer_note">إشعارات FCM تعمل عبر Hualo Core. التطبيقات التي تتحقق من توقيع Google أو تتطلب Play Integrity تبقى غير مدعومة دون تكامل نظامي مميز.</string>
 </resources>

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.HualoRelay" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0B1412</item>
-        <item name="android:statusBarColor">#0B1412</item>
-        <item name="android:navigationBarColor">#0B1412</item>
-        <item name="android:colorAccent">#56E0B0</item>
+    <style name="Theme.HualoRelay" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/nav_bar</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

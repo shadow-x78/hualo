@@ -2,6 +2,27 @@
 
 All notable changes to Hualo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses a `core-version` badge rather than a single app version.
 
+## [v0.9.0] - 2026-12-09
+
+### Added
+
+- Full FigCraft v2 design parity for Hualo, Hualo Core, Hualo Relay and Hualo Manager in light and dark, covering the 32 captured states: main, notifications, settings, connection details, diagnostics, app info, release notes, Core setup and dialogs, Relay and its forward-all dialog, Manager home and migration.
+- Bundled Roboto Regular/Medium/SemiBold and Noto Sans Mono Regular so the rendered type matches the design on non-AOSP devices.
+- Exported FigCraft icon vectors, the two-tone settings control, notched fields, custom segmented control, 44 x 26 switch, 320-wide dialogs and a warning hero.
+- In-app App info and Release notes screens; Manager migration steps are actionable and the Home screen follows the reference structure.
+- Theme-aware status/navigation bars and light/dark launch backgrounds for every app.
+
+### Fixed
+
+- Hero, section, row, tile and notification line heights now match the captures; quick actions, settings cards and the Relay sections align to the reference positions.
+- Filled fields cut a clean label notch; dialog scrims are single-layer and dialogs sit at the reference top offset.
+- Notification timestamps use the design's `min`/`hr` formatting.
+- System Back now returns from control sub-screens to Settings and from Settings to Main.
+
+### Changed
+
+- Suite version is `0.9.0`; Core `252432048`; Hualo/Relay/Manager codes `12/12/8`; Store remains `40.2.28-hualo` (`84022638`).
+
 ## [v0.8.0] - 2026-12-08
 
 ### Security
@@ -145,6 +166,7 @@ All notable changes to Hualo are documented here. The format follows [Keep a Cha
 - Test-only Firebase and security probe applications.
 - Legacy microG source fork, Magisk packaging and the local bridge modules.
 
+[v0.9.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.9.0
 [v0.8.0]: https://github.com/shadow-x78/hualo/releases/tag/v0.8.0
 [v0.7.3]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.3
 [v0.7.2]: https://github.com/shadow-x78/hualo/releases/tag/v0.7.2

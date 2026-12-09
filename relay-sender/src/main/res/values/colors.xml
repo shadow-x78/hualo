@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#F5FAF7</color>
+    <color name="accent">#006B52</color>
+    <color name="nav_bar">#06100D</color>
+</resources>
